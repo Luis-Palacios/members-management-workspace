@@ -35,10 +35,10 @@ are folded into rules 1, 3, 6, 8, 11 and 12 below, each marked *(Part 1 build)*.
 calendar) is implemented and merged** (November 24, 2026: membership-management #82, staff-app #119;
 auth-server and design-canvas had nothing to do). Its build decisions are folded into rules 3, 8, 48,
 52 and 56 below, each marked *(Part 1b build)*; the rest lives in the two handoffs' *Part 1b*
-sections. **Part 1c (notes)** is next: rules agreed November 25, 2026 (rules 59–63); boards drawn
-and approved November 25, 2026 (design-canvas #6); the membership-management and staff-app handoff
-sections are still to be written. **Part 2 (care) follows**, on
-`feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
+sections. **Part 1c (notes) is implemented and merged** (December 1, 2026:
+membership-management #83, staff-app #120; auth-server had nothing to do). Its build decisions are
+folded into rules 59 and 62 and the *Contracts* below, each marked *(Part 1c build)*; the rest lives
+in the two handoffs' *Part 1c* sections. **Part 2 (care) is next**, on `feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
 endpoint (rule 27) and the outbox for later email (rule 41) exist.
 
 - **Depends on:** `small-group-reports.md` (*reports rule N*; rule 9 observations),
@@ -109,7 +109,7 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
     `Sidebar` board for care everywhere; prayer keeps the heart)
   - Part 1b: the *Part 1b* sections of the membership-management and staff-app handoffs above
     (done, merged).
-  - Part 1c: likewise a *Part 1c* section in the same two handoffs, after its boards are approved.
+  - Part 1c: the *Part 1c* sections of the same two handoffs (done, merged).
 - **Branch name in every repo:** `feature/care-log` for Part 1, `feature/care-calendar` for Part 1b,
   `feature/care-log-notes` for Part 1c, `feature/care` for Part 2 (the workspace branch hook
   requires the prefix).
@@ -148,13 +148,8 @@ Part 1, care log:
 
 Part 1b, care calendar: **done** (membership-management #82, staff-app #119, November 24, 2026).
 
-Part 1c, notes (auth-server: nothing):
-- `design-canvas` first: the Part 1c boards, approved before any code. Done: approved November 25,
-  2026 (design-canvas #6).
-- `membership-management`: the notes table and routes; notes in the entry and the timeline
-  (rules 59–63).
-- `staff-app`, once that is merged: notes on the timeline row, the entry page and the calendar
-  panel.
+Part 1c, notes: **done** (design-canvas #6, membership-management #83, staff-app #120, December 1,
+2026; auth-server had nothing to do).
 
 Part 2, care:
 4. `auth-server`: the `care` resource (rule 40). One stage.
@@ -370,7 +365,9 @@ entries would show the same meeting several times.
     each participant can add **one note** of their own (plain text, 1–4000 characters after
     trimming). The entry's text stays the **summary** (what *Record how it went* wrote). Planned and
     cancelled entries take no notes; an entry with no participants has none (its author has the
-    summary).
+    summary). *(Part 1c build)* Writing a note (add, edit, delete) needs `careLog: create`, like
+    completing or cancelling a plan; every role with `careLog: view` has it today. The entry's
+    `canAddNote` includes it, so staff-app shows *Add your note* from that flag alone.
 60. **Who sees the notes:** exactly who sees the entry (rule 8 with rule 3; inside a care, rule 18).
     No separate visibility.
 61. **Edit and delete your own note,** like rule 10: `edited_at`, previous text kept in a revisions
@@ -390,6 +387,10 @@ entries would show the same meeting several times.
       calendar panel each note shows 4 lines, then *Show more* expands it in place (*Show less*
       folds it back). The entry page always shows notes in full. The limit stays 4000 (rule 59);
       one note per person still holds, so more room means editing your own note.
+    - *(Part 1c build)* The page's section also shows with no notes yet when the viewer may add one
+      (heading and *Add your note*). The panel's *Add your note* links to `/care-log/{id}?note=add`,
+      which opens the page with the form open and then drops the parameter. *Show more* appears only
+      when a note is really cut off at 4 lines (measured, not a character count).
 63. **Quiet:** a missing note isn't a task. Nothing in *Coming up*, no badge, no reminder, no
     notification. Adding a note doesn't change the entry's date or status.
 
@@ -595,7 +596,10 @@ back) and drives *Unread* and ordering.
   `DELETE /care-log/{id}/notes/{noteId}`; `CareLogEntrySchema` gains `notes` (writer, text, dates,
   `canEdit`) and `canAddNote`; the timeline's `careLog` item gains the notes too (or a count, the
   handoff decides). Errors: 403 when the caller isn't the author or a participant, 409 when they
-  already have a note, 422 when the entry isn't done or has no participants.
+  already have a note, 422 when the entry isn't done or has no participants. *(Part 1c build)* The
+  timeline carries the full notes (its item embeds the entry), not a count. Codes: 403
+  `not_participant` / `not_note_writer`, 409 `note_exists` / `link`, 422 `not_done` /
+  `no_participants` / `text`, plain 404 outside the audience or for a missing note.
 - `GET /members|guests/{id}/timeline` gains entries of kind `careLog` (Part 1) and `care` (Part 2).
   staff-app skips kinds it doesn't know, so the API can ship them first.
 - `GET /care-cases?tab=attention|open|unread|prayer|closed&mine=&urgent=&group=`,
