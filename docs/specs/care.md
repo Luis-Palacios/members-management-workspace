@@ -6,7 +6,7 @@ visit, or someone telling an elder about a member. Today none of that has a home
 conversation comments and gets lost. And some of it isn't one event but **something going on**
 (a family crisis, an illness) that has to be followed until it's resolved, without being forgotten.
 
-Four pieces of work, shipped in this order:
+Five pieces of work, shipped in this order:
 
 - **Part 1: the care log.** A **care log entry** (*registro de cuidado*) records that something
   happened, or is planned: a call, messages, a meeting, a visit, something we heard, a note. It is
@@ -21,6 +21,11 @@ Four pieces of work, shipped in this order:
   included (rules 3 and 8).
 - **Part 1c: notes from those who took part** (added November 25, 2026). When several leaders or
   elders took part, each adds **one note** of their own under the entry's summary (rules 59–63).
+- **Part 1d: messages can be planned, and care from the report editor** (added December 2, 2026).
+  A `message` can be planned like a call (rule 6). While a report is a draft, *Log care* on any
+  attendance row (members and guests, single-person and list modes) **queues** an entry that is
+  created when the report is submitted, and the report's page gets a permanent **Care from this
+  report** section with *Add to calendar* per plan and *Add all to calendar* (rules 64–72).
 - **Part 2: care.** A **care** (*acompañamiento*) is something going on that needs following up:
   people, one or more owners, a status, an *Urgent* flag, a **next check-in date** and its own
   stream of updates (care log entries plus events). A **Care** page lists them, with *Needs
@@ -38,7 +43,9 @@ auth-server and design-canvas had nothing to do). Its build decisions are folded
 sections. **Part 1c (notes) is implemented and merged** (December 1, 2026:
 membership-management #83, staff-app #120; auth-server had nothing to do). Its build decisions are
 folded into rules 59 and 62 and the *Contracts* below, each marked *(Part 1c build)*; the rest lives
-in the two handoffs' *Part 1c* sections. **Part 2 (care) is next**, on `feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
+in the two handoffs' *Part 1c* sections. **Part 1d (planned messages, care from the report
+editor) is next**: rules agreed December 2, 2026; boards and handoffs to write. **Part 2 (care)
+follows it**, on `feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
 endpoint (rule 27) and the outbox for later email (rule 41) exist.
 
 - **Depends on:** `small-group-reports.md` (*reports rule N*; rule 9 observations),
@@ -102,6 +109,11 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
       note* / *Keep it*); *Add your note* in the calendar panel opens the entry's page with the form
       open (one form, not a second one in the panel); long notes clamp to 4 lines with *Show more*
       on the timeline and the panel (rule 62).
+  - **Part 1d (to draw)**, a row *Part 1d · Care from the report editor*: the report editor's
+    attendance row (both modes, member and guest) with *Log care* and queued chips (rule 65), the
+    `CareLogForm` opened from it (`from`: `reportDraft`), the submit toast (rule 69), and the report
+    page's *Care from this report* section with *Add all to calendar* (rules 70–71), empty-hint
+    state included. `CareLogForm` and `PersonTimeline` show a planned message (rule 64).
 - **Repo handoffs (the work, stage by stage):**
   - `auth-server/docs/CARE-HANDOFF.md` (small: two resources)
   - `membership-management/docs/CARE-API-HANDOFF.md`
@@ -110,8 +122,10 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
   - Part 1b: the *Part 1b* sections of the membership-management and staff-app handoffs above
     (done, merged).
   - Part 1c: the *Part 1c* sections of the same two handoffs (done, merged).
+  - Part 1d: *Part 1d* sections of the same two handoffs (to write).
 - **Branch name in every repo:** `feature/care-log` for Part 1, `feature/care-calendar` for Part 1b,
-  `feature/care-log-notes` for Part 1c, `feature/care` for Part 2 (the workspace branch hook
+  `feature/care-log-notes` for Part 1c, `feature/care-log-from-report` for Part 1d, `feature/care`
+  for Part 2 (the workspace branch hook
   requires the prefix).
 
 ## Words
@@ -132,6 +146,8 @@ The UI never says "case" or "caso": they sound legal or clinical. Code may use `
 | Copy a plan into your own calendar | Add to calendar | Agregar al calendario | |
 | The page of entries by date | Care calendar | Calendario de cuidado | `care-calendar` |
 | Staff who took part in an entry | With ("planned by … with …") | Con | `participants` |
+| An entry waiting for the report's submit | Saved when you submit | Se guarda al enviar | `report_care_draft` |
+| The report page's list of its entries | Care from this report | Cuidado desde este reporte | |
 | One participant's own account of it | Note ("Notes from those who took part", "Add your note") | Nota ("Notas de quienes participaron", "Agregar tu nota") | `care_log_entry_note` |
 
 *Pastoral* is avoided in Spanish labels: leaders and co-leaders log care too, not only pastors and
@@ -150,6 +166,13 @@ Part 1b, care calendar: **done** (membership-management #82, staff-app #119, Nov
 
 Part 1c, notes: **done** (design-canvas #6, membership-management #83, staff-app #120, December 1,
 2026; auth-server had nothing to do).
+
+Part 1d, planned messages and care from the report editor (auth-server has nothing to do):
+1. `design-canvas`: the Part 1d row (see *Design*), approved before the code.
+2. `membership-management`: `message` plannable (rule 64); the queued-entry table and routes, the
+   submit step (rules 65–69); `GET` of a report's entries (rule 70).
+3. `staff-app`: the planned message and its calendar length; *Log care* and chips in the editor;
+   the submit toast; the report page section with *Add all to calendar*.
 
 Part 2, care:
 4. `auth-server`: the `care` resource (rule 40). One stage.
@@ -198,8 +221,8 @@ One repo per Claude Code session, as usual. Part 1 can ship and be used on its o
    is optional); completing it requires the outcome text.
 5. **Date:** `occurred_on` (church date) and an optional time. A `done` entry can't be in the
    future.
-6. **Status:** `done`, `planned` or `cancelled`. `call`, `meeting` and `visit` can be `planned`;
-   the others are always `done`.
+6. **Status:** `done`, `planned` or `cancelled`. `call`, `message`, `meeting` and `visit` can be
+   `planned`; `heard` and `note` are always `done`. *(Part 1d: `message` added, rule 64.)*
    - **Complete** a planned entry: set the outcome text and the actual date (defaults to the planned
      one). It becomes `done`.
    - **Cancel** it, with an optional reason. It stays visible as cancelled.
@@ -277,7 +300,8 @@ Numbered after rule 46 so the existing rule numbers stay put. Decided November 2
     - **Title:** the kind and the first person's first name plus initial, in the viewer's language:
       "Call · Óscar A." / "Llamada · Óscar A."; with more people, "+N" ("Visit · Óscar A. +1").
       An *Elders only* entry (`private`) gets a neutral title with no name: "Care call" /
-      "Llamada de cuidado" (likewise for meeting and visit).
+      "Llamada de cuidado" (likewise for message, meeting and visit: "Care message" / "Mensaje de
+      cuidado").
     - **Description:** one line, "Care log entry in ekklesiaio", and the link to the entry's page,
       `/care-log/{id}` (rule 56; it needs signing in and still applies rule 8). Never the purpose
       or outcome text, *Others*, *heard from*, the participants' names or the visibility.
@@ -286,7 +310,8 @@ Numbered after rule 46 so the existing rule numbers stay put. Decided November 2
     - **Location:** "Online" / "En línea" for an online meeting; nothing otherwise (no address is
       stored).
     - **When:** the planned date and time in the church's time zone (`CHURCH_TIMEZONE`). Length by
-      kind, since a plan has none: call 30 minutes, meeting and visit 1 hour. A plan with no time
+      kind, since a plan has none: message 15 minutes, call 30 minutes, meeting and visit 1 hour.
+      A plan with no time
       is an all-day event.
     - The `.ics` carries a stable `UID` per entry (`care-log-{id}@` + the app's host), so a client
       that imports it again can recognise it.
@@ -393,6 +418,56 @@ entries would show the same meeting several times.
       when a note is really cut off at 4 lines (measured, not a character count).
 63. **Quiet:** a missing note isn't a task. Nothing in *Coming up*, no badge, no reminder, no
     notification. Adding a note doesn't change the entry's date or status.
+
+### Part 1d: planned messages, and care from the report editor
+
+Decided December 2, 2026. Leaders think of care while they write a row's observation; today they
+have to hold the idea until the report is submitted.
+
+64. **A message can be planned** ("WhatsApp her Friday after the appointment"), like a call
+    (rule 6): *Coming up*, *Record how it went*, past due, complete and cancel all apply. On a
+    calendar it lasts 15 minutes, and its *Elders only* title is "Care message" (rule 48).
+65. **Log care in the report editor.** While a report is a **draft** (not yet submitted), every
+    attendance row, members and guests, in single-person and list modes, has *Log care* next to the
+    observation. It opens the usual form (rules 1–8) with *About* prefilled with that row's person
+    (more may be added) and the source set to that attendance row (rule 12). A done entry's date
+    defaults to the **report's meeting date**; a planned one has no default. Same who-can rules as
+    rule 7 (`careLog: create`, the person in scope, a linked member; without a link the button
+    shows rule 7's message). The *With* audience warning (rule 3) is asked here, when the entry is
+    queued. Section items (prayer, praise, follow-up) keep logging only after submit (rule 12).
+66. **Queued, not created.** Saving the form queues the entry: the row shows a chip with its kind,
+    status and date ("Call planned · Fri 3 PM") and "Saved when you submit"; the chip opens it to
+    edit or remove. Queued entries are kept on the server with the draft (not on the device), saved
+    at once (not through the report's autosave), so they survive a reload or another device. They
+    are **seen only by their writer**: a co-leader editing the same draft sees neither the chips nor
+    a count. They appear nowhere else (no timeline, calendar, *Coming up*, audience) until created.
+67. **Checked when queued, again at submit.** Queuing validates the entry like `POST /care-log`
+    (rules 1–7; a done date can't be after today). Submitting re-checks every queued entry.
+68. **Created with the report, all or nothing.** Submitting the report creates every queued entry
+    for it, by **whoever queued it** (the author is the writer, not the submitter), in the same
+    transaction as the submit, then drops the queue. If one fails the re-check (e.g. the person left
+    the writer's scope), the submit fails with 422 `care_draft` naming the writer and person, and
+    nothing is submitted: the writer fixes or removes it. An entry whose person was since taken off
+    the report's roster is still created (it's about the person; the link still names the report).
+    Deleting a draft report deletes its queue. Once submitted, *Log care* on a row creates the entry
+    at once, as today (rule 12).
+69. **After submit**, the toast says so when the submitter's own entries were created: "Report
+    submitted · 2 care entries saved" with *See them*, which opens the report page at the section
+    (rule 70).
+70. **Care from this report** (permanent section on the report's page): every entry whose source is
+    this report (attendance rows and sections, queued or logged later) that the viewer can see
+    (rule 8; inside a care, rule 18), by date. Nothing hints at entries the viewer can't see, not
+    even a count. Each row shows kind, people (names link per tags rule 12), status (*Planned*,
+    past due, done), date and time, and opens the entry's page (rule 56); planned rows not yet past
+    due have *Add to calendar* (rule 47). Hidden when the viewer sees none, except for a viewer with
+    `careLog: create` who can log from the report, who gets one line: "Log a call, a visit or a
+    note from any row." Deleted and cancelled entries are left out.
+71. **Add all to calendar (.ics):** in the section's header when it holds two or more planned
+    entries not yet past due: one `.ics` with one event each, same content and `UID`s as rule 48,
+    so importing it again doesn't duplicate. Google and Outlook links stay per row (neither adds
+    several events from one link). Rule 49's "This adds a copy…" line applies.
+72. **Not in Part 1d:** queuing from section items, queuing on a submitted report, and queued
+    entries visible to co-leaders.
 
 ### Part 2: care
 
@@ -570,6 +645,7 @@ constraint), as for tags.
 | `care_log_entry_revisions` | `entry_id` FK, `text`, `created_at` |
 | `care_log_entry_notes` (Part 1c) | `entry_id` FK cascade, `author_user_id`, `author_member_id` FK, `text`, `created_at`, `edited_at`, `deleted_at`; unique per entry and author member among rows not deleted |
 | `care_log_entry_note_revisions` (Part 1c) | `note_id` FK, `text`, `created_at` |
+| `report_care_drafts` (Part 1d) | `report_id` FK cascade, `author_user_id`, `author_member_id` FK, person pair (the row), `payload` jsonb (the `POST /care-log` body), `created_at`, `updated_at` |
 | `care_cases` | `title`, `description`, `others` null, `prayer_summary` null, `prayer_summary_by_member_id` null, `prayer_summary_at` null, `status`, `urgent`, `visibility`, `next_check_in_on` null, `started_by_user_id`, `started_by_member_id`, `created_at`, `last_activity_at`, `closed_at` null, `closing_note` null |
 | `care_case_people` | `care_case_id` FK cascade, person pair; unique |
 | `care_case_owners` | `care_case_id` FK cascade, `member_id` FK, `user_id`, `added_by_user_id`, `added_at`; unique |
@@ -600,6 +676,12 @@ back) and drives *Unread* and ordering.
   timeline carries the full notes (its item embeds the entry), not a count. Codes: 403
   `not_participant` / `not_note_writer`, 409 `note_exists` / `link`, 422 `not_done` /
   `no_participants` / `text`, plain 404 outside the audience or for a missing note.
+- Part 1d: `kind: message` accepted with `status: planned`. Queued entries:
+  `GET|POST /reports/{reportId}/care-drafts`, `PATCH|DELETE /reports/{reportId}/care-drafts/{id}`
+  (the writer's own only; 409 `submitted` once the report is submitted; the handoff fixes the
+  path prefix). Report submit gains 422 `care_draft` (rule 68) and returns how many of the
+  caller's entries it created. `GET /reports/{reportId}/care-log`: the section's entries
+  (`CareLogEntrySchema`, the usual visibility condition, no paging).
 - `GET /members|guests/{id}/timeline` gains entries of kind `careLog` (Part 1) and `care` (Part 2).
   staff-app skips kinds it doesn't know, so the API can ship them first.
 - `GET /care-cases?tab=attention|open|unread|prayer|closed&mine=&urgent=&group=`,
