@@ -42,8 +42,7 @@ Two questions share one page: **what needs me?** (checked daily) and **how are t
    2. **For you** at `/` (rules 5–9): the page, the week line, the empty state.
 
 Nothing runs in parallel: staff-app builds from the approved boards. One repo per session, as
-usual. If care Part 1d's staff-app work is in flight, start after it merges (both touch
-`messages/*.json`; nothing else overlaps).
+usual. Care Part 1d is merged, so nothing else is in flight on these files.
 
 ## Rules (decided, don't reopen)
 
