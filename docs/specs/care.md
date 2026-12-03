@@ -44,8 +44,12 @@ sections. **Part 1c (notes) is implemented and merged** (December 1, 2026:
 membership-management #83, staff-app #120; auth-server had nothing to do). Its build decisions are
 folded into rules 59 and 62 and the *Contracts* below, each marked *(Part 1c build)*; the rest lives
 in the two handoffs' *Part 1c* sections. **Part 1d (planned messages, care from the report
-editor) is next**: rules agreed, boards approved (design-canvas #7) and handoffs written December
-2, 2026. **Part 2 (care)
+editor) is implemented and merged** (December 3, 2026: design-canvas #7, membership-management #84,
+staff-app #121; auth-server had nothing to do). Its review decisions are folded into rules 67 and 68
+(past-due queued plans are created; *Submit without it* for an entry its writer can no longer fix);
+the rest lives in the two handoffs' *Part 1d* sections (among them: *Log care* shows once the draft
+has saved, a planned entry's date starts at today, and the refused-submit `reason` is never
+`retry`). **Part 2 (care)
 follows it**, on `feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
 endpoint (rule 27) and the outbox for later email (rule 41) exist.
 
@@ -133,8 +137,7 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
   - Part 1b: the *Part 1b* sections of the membership-management and staff-app handoffs above
     (done, merged).
   - Part 1c: the *Part 1c* sections of the same two handoffs (done, merged).
-  - Part 1d: *Part 1d* sections of the same two handoffs (written December 2, 2026, on
-    `feature/care-log-from-report` in each repo).
+  - Part 1d: the *Part 1d* sections of the same two handoffs (done, merged).
 - **Branch name in every repo:** `feature/care-log` for Part 1, `feature/care-calendar` for Part 1b,
   `feature/care-log-notes` for Part 1c, `feature/care-log-from-report` for Part 1d, `feature/care`
   for Part 2 (the workspace branch hook
@@ -179,12 +182,9 @@ Part 1b, care calendar: **done** (membership-management #82, staff-app #119, Nov
 Part 1c, notes: **done** (design-canvas #6, membership-management #83, staff-app #120, December 1,
 2026; auth-server had nothing to do).
 
-Part 1d, planned messages and care from the report editor (auth-server has nothing to do):
-1. `design-canvas`: the Part 1d row (see *Design*), approved before the code.
-2. `membership-management`: `message` plannable (rule 64); the queued-entry table and routes, the
-   submit step (rules 65–69); `GET` of a report's entries (rule 70).
-3. `staff-app`: the planned message and its calendar length; *Log care* and chips in the editor;
-   the submit toast; the report page section with *Add all to calendar*.
+Part 1d, planned messages and care from the report editor: **done** (design-canvas #7,
+membership-management #84, staff-app #121, December 3, 2026; auth-server had nothing to do).
+Deploy membership-management first: migration `9c4f1e7a3b60` must run before staff-app ships.
 
 Part 2, care:
 4. `auth-server`: the `care` resource (rule 40). One stage.
@@ -194,8 +194,8 @@ Part 2, care:
 6. `staff-app`: the Care page, the care page, the start form, *Start care* / *Add to care* from
    each source, the sidebar badge and dashboard blocks.
 
-One repo per Claude Code session, as usual. Part 1 can ship and be used on its own; so can 1b and
-1c, each on top of the one before.
+One repo per Claude Code session, as usual. Part 1 can ship and be used on its own; so can 1b, 1c
+and 1d, each on top of the one before.
 
 ## Rules (decided, don't reopen)
 
