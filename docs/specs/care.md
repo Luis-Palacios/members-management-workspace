@@ -186,7 +186,7 @@ Part 1d, planned messages and care from the report editor: **done** (design-canv
 membership-management #84, staff-app #121, December 3, 2026; auth-server had nothing to do).
 Deploy membership-management first: migration `9c4f1e7a3b60` must run before staff-app ships.
 
-Part 2, care:
+Part 2, care (after `for-you.md` is built, so its dashboard block lands on For you):
 4. `auth-server`: the `care` resource (rule 40). One stage.
 5. `membership-management`: tables, the access function (rule 18), create / update / owners /
    status / read routes; entries inside a care; links and *Start care from…* (rules 34–37); the
@@ -271,8 +271,9 @@ and 1d, each on top of the one before.
 10. **Edit and delete your own**, any time, like conversations rules 8–9: `edited_at`, previous text
     kept in a revisions table and never returned; soft delete, shown as "Entry deleted · date" in a
     care's stream and removed from timelines. Nobody edits or deletes someone else's entry.
-11. **Coming up.** The leader dashboard and the elder Report status page show, under *Waiting for
-    your reply* and when there are any: the viewer's past-due planned entries (author or *with*),
+11. **Coming up.** The leader dashboard and the elder **For you** page (`for-you.md`; it was the
+    elder Report status page before that split) show, under *Waiting for your reply* and when
+    there are any: the viewer's past-due planned entries (author or *with*),
     each with *Record how it went*, then their planned entries in the next 7 days. All of them, no
     "see all" link: only your own plans are listed, so the list stays short. Part 2's Care page
     brings the full lists. On the person timeline, planned entries still ahead sit under a *Coming
@@ -613,7 +614,8 @@ have to hold the idea until the report is submitted.
     - **Sidebar badge:** your *Needs attention* count: cares you own that are overdue or due, plus,
       with `care: all`, cares with no owner. A leader's badge never counts other people's cares.
     - **Dashboards:** *Care needing attention*, up to 3 *Needs attention* rows with a link to the
-      Care page, at the top of the leader dashboard and the elder Report status page (above
+      Care page, at the top of the leader dashboard and the elder **For you** page (`for-you.md`,
+      built before Part 2; its boards replace `LeaderDashboard-Elder-Care` / `-CareFull`) (above
       *Waiting for your reply*), hidden when there are none (like conversations rule 16). *Coming
       up* (rule 11) stays below.
 

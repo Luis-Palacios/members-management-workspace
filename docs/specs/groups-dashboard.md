@@ -4,6 +4,11 @@
 > **Report status** and **Staff** is **Applications & access** (URLs unchanged), with **Prayer &
 > follow-up** between them. Leaders and deacons now get Dashboard ▸ **My groups** / **Prayer &
 > follow-up** instead of a single item.
+>
+> *Update (Dec 2026):* `for-you.md` splits the full-role page: **For you** (`/`, the landing page)
+> holds *Waiting for your reply*, *Coming up* and *My groups*; **Report status** moves to
+> `/dashboard/reports` with only *Needs follow-up* and the week. It supersedes rules 1 and 3 for
+> full roles.
 
 Dashboard becomes a nested menu for admins and elders: **Dashboard ▸ Groups** (where they land,
 `/`) and **Dashboard ▸ Staff** (today's dashboard: applications, users and invites,

@@ -55,6 +55,7 @@ is the one place its status is kept, so it isn't repeated here.
 | [Report submitted emails](docs/specs/report-submitted-emails.md) | Emails to watchers when a report is submitted |
 | [Report reminder emails](docs/specs/report-reminder-emails.md) | Weekly reminder emails to small group leaders and co-leaders |
 | [Care and the care log](docs/specs/care.md) | Care follow-up and its log |
+| [For you](docs/specs/for-you.md) | The elder landing page split: For you, and Report status on its own route |
 | [Notifications](docs/specs/notifications.md) | In-app notification list, bell and Web Push for the three email kinds |
 
 New specs start with `/new-spec`. Claude Code's `/build-spec` builds one from this workspace, with

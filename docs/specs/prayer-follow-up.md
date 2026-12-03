@@ -61,7 +61,9 @@ threads are left out of those lists rather than shown half-done.
 
 ### Menu
 
-1. **Full roles (admin, elder)** get Dashboard ▸ **Report status** (`/`, still the landing page) /
+1. *(Superseded for full roles by `for-you.md`, rule 1: For you is `/` and the landing page,
+   Report status moves to `/dashboard/reports`.)*
+   **Full roles (admin, elder)** get Dashboard ▸ **Report status** (`/`, still the landing page) /
    **Prayer & follow-up** (`/dashboard/prayer`) / **Applications & access**
    (`/dashboard/staff`, URL unchanged). Spanish: *Estado de reportes* / *Oración y seguimiento* /
    *Solicitudes y acceso*. Only the labels and the page titles change for the two renamed items.
