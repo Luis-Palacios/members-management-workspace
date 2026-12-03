@@ -44,7 +44,8 @@ sections. **Part 1c (notes) is implemented and merged** (December 1, 2026:
 membership-management #83, staff-app #120; auth-server had nothing to do). Its build decisions are
 folded into rules 59 and 62 and the *Contracts* below, each marked *(Part 1c build)*; the rest lives
 in the two handoffs' *Part 1c* sections. **Part 1d (planned messages, care from the report
-editor) is next**: rules agreed December 2, 2026; boards and handoffs to write. **Part 2 (care)
+editor) is next**: rules agreed, boards approved (design-canvas #7) and handoffs written December
+2, 2026. **Part 2 (care)
 follows it**, on `feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
 endpoint (rule 27) and the outbox for later email (rule 41) exist.
 
@@ -109,7 +110,7 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
       note* / *Keep it*); *Add your note* in the calendar panel opens the entry's page with the form
       open (one form, not a second one in the panel); long notes clamp to 4 lines with *Show more*
       on the timeline and the panel (rule 62).
-  - **Part 1d (drawn, awaiting approval; design-canvas `feature/care-log-from-report`)**, row
+  - **Part 1d (approved December 2, 2026, design-canvas #7)**, row
     *Part 1d · Care from the report editor, and planned messages*, its blue rules note matching
     rules 64–72:
     - `ReportForm` gains `care`: `off` | `on` | `queued` | `form` (*Log care* on each row in both
@@ -132,7 +133,8 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
   - Part 1b: the *Part 1b* sections of the membership-management and staff-app handoffs above
     (done, merged).
   - Part 1c: the *Part 1c* sections of the same two handoffs (done, merged).
-  - Part 1d: *Part 1d* sections of the same two handoffs (to write).
+  - Part 1d: *Part 1d* sections of the same two handoffs (written December 2, 2026, on
+    `feature/care-log-from-report` in each repo).
 - **Branch name in every repo:** `feature/care-log` for Part 1, `feature/care-calendar` for Part 1b,
   `feature/care-log-notes` for Part 1c, `feature/care-log-from-report` for Part 1d, `feature/care`
   for Part 2 (the workspace branch hook
@@ -655,7 +657,7 @@ constraint), as for tags.
 | `care_log_entry_revisions` | `entry_id` FK, `text`, `created_at` |
 | `care_log_entry_notes` (Part 1c) | `entry_id` FK cascade, `author_user_id`, `author_member_id` FK, `text`, `created_at`, `edited_at`, `deleted_at`; unique per entry and author member among rows not deleted |
 | `care_log_entry_note_revisions` (Part 1c) | `note_id` FK, `text`, `created_at` |
-| `report_care_drafts` (Part 1d) | `report_id` FK cascade, `author_user_id`, `author_member_id` FK, person pair (the row), `payload` jsonb (the `POST /care-log` body), `created_at`, `updated_at` |
+| `report_care_drafts` (Part 1d) | `report_id` FK cascade, `author_user_id`, `author_member_id` FK, person pair (the row), `payload` jsonb (the `POST /care-log` body), `author_perms` jsonb (the writer's `perms` at their last save, to re-check their scope at submit), `created_at`, `updated_at` |
 | `care_cases` | `title`, `description`, `others` null, `prayer_summary` null, `prayer_summary_by_member_id` null, `prayer_summary_at` null, `status`, `urgent`, `visibility`, `next_check_in_on` null, `started_by_user_id`, `started_by_member_id`, `created_at`, `last_activity_at`, `closed_at` null, `closing_note` null |
 | `care_case_people` | `care_case_id` FK cascade, person pair; unique |
 | `care_case_owners` | `care_case_id` FK cascade, `member_id` FK, `user_id`, `added_by_user_id`, `added_at`; unique |
@@ -687,11 +689,12 @@ back) and drives *Unread* and ordering.
   `not_participant` / `not_note_writer`, 409 `note_exists` / `link`, 422 `not_done` /
   `no_participants` / `text`, plain 404 outside the audience or for a missing note.
 - Part 1d: `kind: message` accepted with `status: planned`. Queued entries:
-  `GET|POST /reports/{reportId}/care-drafts`, `PATCH|DELETE /reports/{reportId}/care-drafts/{id}`
-  (the writer's own only; 409 `submitted` once the report is submitted; the handoff fixes the
-  path prefix). Report submit gains 422 `care_draft` (rule 68) and returns how many of the
-  caller's entries it created. `GET /reports/{reportId}/care-log`: the section's entries
-  (`CareLogEntrySchema`, the usual visibility condition, no paging).
+  `GET|POST /small-group-reports/{reportId}/care-drafts`,
+  `PATCH|DELETE /small-group-reports/{reportId}/care-drafts/{id}` (the writer's own only, 404
+  otherwise; 409 `submitted` once the report is submitted; 422 `row`, `too_many`). Report submit
+  gains 422 `care_draft` (rule 68) and `careEntriesCreated` (the caller's own).
+  `GET /small-group-reports/{reportId}/care-log`: the section's entries (`CareLogEntrySchema`, the
+  usual visibility condition, no paging). The handoff fixes the shapes.
 - `GET /members|guests/{id}/timeline` gains entries of kind `careLog` (Part 1) and `care` (Part 2).
   staff-app skips kinds it doesn't know, so the API can ship them first.
 - `GET /care-cases?tab=attention|open|unread|prayer|closed&mine=&urgent=&group=`,
