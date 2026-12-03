@@ -615,7 +615,7 @@ have to hold the idea until the report is submitted.
       with `care: all`, cares with no owner. A leader's badge never counts other people's cares.
     - **Dashboards:** *Care needing attention*, up to 3 *Needs attention* rows with a link to the
       Care page, at the top of the leader dashboard and the elder **For you** page (`for-you.md`,
-      built before Part 2; its boards replace `LeaderDashboard-Elder-Care` / `-CareFull`) (above
+      done; `LeaderDashboard-Elder-Care` / `-CareFull` are For you boards) (above
       *Waiting for your reply*), hidden when there are none (like conversations rule 16). *Coming
       up* (rule 11) stays below.
 

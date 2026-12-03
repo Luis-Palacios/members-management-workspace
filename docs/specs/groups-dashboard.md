@@ -47,12 +47,16 @@ Menu labels changed later (see the update above).
      (`/dashboard/staff`). Groups is listed first.
    - `scoped` (leader, deacon): a single **Dashboard** item (`/`), the leader dashboard as today.
    - `none`: a single **Dashboard** item (`/`) showing the Staff dashboard, as today.
+
+   *(Superseded for full roles by `for-you.md`, rule 1: For you at `/`, Report status at
+   `/dashboard/reports`.)*
 2. **Staff dashboard** = today's admin/elder dashboard minus the *My groups* section and the
    "No groups yet" card. Both move to the Groups dashboard.
 3. **Groups dashboard for full roles**, top to bottom: greeting, **Needs follow-up**, **the week**,
    **My groups** (only the groups the user's member leads or co-leads, hidden when none; today's
    `ledOnly` behaviour). With no open groups at all, the "No groups yet" card replaces the follow-up
-   card and the week.
+   card and the week. *(Superseded by `for-you.md`, rules 10 and 12: this page is Report status
+   at `/dashboard/reports`, without a greeting; My groups moved to For you.)*
 4. **Week = Sunday to Saturday**: `[church_sunday(d), church_sunday(d) + 6]` for any date `d`
    (reports rule 12), so a report's week and its church Sunday always agree. Default: the week of
    the church's today. Any past week can be shown; a week after the current one is refused.
