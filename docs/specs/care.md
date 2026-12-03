@@ -454,12 +454,18 @@ have to hold the idea until the report is submitted.
     are **seen only by their writer**: a co-leader editing the same draft sees neither the chips nor
     a count. They appear nowhere else (no timeline, calendar, *Coming up*, audience) until created.
 67. **Checked when queued, again at submit.** Queuing validates the entry like `POST /care-log`
-    (rules 1–7; a done date can't be after today). Submitting re-checks every queued entry.
+    (rules 1–7; a done date can't be after today). Submitting re-checks every queued entry, except
+    that a **plan whose date has passed** since it was queued is still created: it's past due, with
+    *Record how it went* (rule 6). *(Decided December 2, 2026, in review.)*
 68. **Created with the report, all or nothing.** Submitting the report creates every queued entry
     for it, by **whoever queued it** (the author is the writer, not the submitter), in the same
     transaction as the submit, then drops the queue. If one fails the re-check (e.g. the person left
     the writer's scope), the submit fails with 422 `care_draft` naming the writer and person, and
-    nothing is submitted: the writer fixes or removes it. An entry whose person was since taken off
+    nothing is submitted: the writer fixes or removes it. When the writer **can't** any more (their
+    account is no longer linked, they no longer see the draft, or the person left their scope), the
+    submitter is offered "{writer}'s care entry about {person} can't be saved anymore. Submit without
+    it?", which drops it (API: `dropUnreachable`, 422 body `droppable`). *(Decided December 2, 2026,
+    in review.)* An entry whose person was since taken off
     the report's roster is still created (it's about the person; the link still names the report).
     Deleting a draft report deletes its queue. Once submitted, *Log care* on a row creates the entry
     at once, as today (rule 12).
