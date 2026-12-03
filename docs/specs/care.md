@@ -109,11 +109,21 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
       note* / *Keep it*); *Add your note* in the calendar panel opens the entry's page with the form
       open (one form, not a second one in the panel); long notes clamp to 4 lines with *Show more*
       on the timeline and the panel (rule 62).
-  - **Part 1d (to draw)**, a row *Part 1d · Care from the report editor*: the report editor's
-    attendance row (both modes, member and guest) with *Log care* and queued chips (rule 65), the
-    `CareLogForm` opened from it (`from`: `reportDraft`), the submit toast (rule 69), and the report
-    page's *Care from this report* section with *Add all to calendar* (rules 70–71), empty-hint
-    state included. `CareLogForm` and `PersonTimeline` show a planned message (rule 64).
+  - **Part 1d (drawn, awaiting approval; design-canvas `feature/care-log-from-report`)**, row
+    *Part 1d · Care from the report editor, and planned messages*, its blue rules note matching
+    rules 64–72:
+    - `ReportForm` gains `care`: `off` | `on` | `queued` | `form` (*Log care* on each row in both
+      modes, queued chips, the form over the editor, the submit dialog's count). Variants:
+      `ReportForm-Care-Person`, `ReportForm-Care-Person-Form`, `ReportForm-Care-Quick`,
+      `ReportForm-Care-Submit`, `ReportForm-Care-Phone-Dark-ES`.
+    - `CareLogForm` gains `from`: `reportDraft`, and a message can be planned. Variants:
+      `CareLog-FromReport`, `CareLog-PlannedMessage`. `AddToCalendarMenu` gains `entry`: `message`.
+    - `ReportDetail` gains `care`: `off` | `on` | `empty` and `toast`: `careSaved`. Variants:
+      `ReportDetail-CareFromReport`, `-Submitted`, `-Elder`, `-Empty`, `-Phone-Dark-ES`.
+    - Choices the boards settle: *Log care* sits beside the note button (the list's last column
+      becomes *Note and care*); chips are dashed for plans, solid for done, like the calendar; the
+      form's save button says *Add to report*; the section sits under *Attendance*, by date, each
+      row with kind, *About*, date, by whom and from which row or section.
 - **Repo handoffs (the work, stage by stage):**
   - `auth-server/docs/CARE-HANDOFF.md` (small: two resources)
   - `membership-management/docs/CARE-API-HANDOFF.md`
