@@ -36,6 +36,8 @@ membership-management: no change. The details live in code and in
 5. **Top to bottom:** greeting header (date eyebrow), the **week line**, then **Waiting for your
    reply**, **Coming up**, **My groups** (only groups the user leads or co-leads, hidden when none).
    Care Part 2 adds *Care needing attention* above *Waiting for your reply* (care rule 39).
+   `insights.md` (rules 17–19) adds *People to check on* between *Waiting for your reply* and
+   *Coming up*, on both pages.
 6. **Same blocks as the leader's My groups page**: same components, order and hide rules. A block
    added to one page later goes on both.
 7. **The week line:** one line about the **current** week, a card from `md`, full width below,

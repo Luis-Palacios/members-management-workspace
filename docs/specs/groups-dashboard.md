@@ -9,6 +9,9 @@
 > holds *Waiting for your reply*, *Coming up* and *My groups*; **Report status** moves to
 > `/dashboard/reports` with only *Needs follow-up* and the week. It supersedes rules 1 and 3 for
 > full roles.
+>
+> *Update (Dec 2026):* `insights.md` adds Dashboard ▸ **People to check on** for every role with
+> small group access, and **Leader activity** (full roles) / **My activity** (leaders, deacons).
 
 Dashboard becomes a nested menu for admins and elders: **Dashboard ▸ Groups** (where they land,
 `/`) and **Dashboard ▸ Staff** (today's dashboard: applications, users and invites,
