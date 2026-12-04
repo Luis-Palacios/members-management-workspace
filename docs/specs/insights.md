@@ -83,7 +83,7 @@ first. One repo per session or subagent, as usual.
    entries per care rules 8 and 3, conversations per conversations rule 23
    (`can_read_group_conversations`), cares per care rule 18, report items per the reports scope.
    Nothing hints that a touch the viewer can't see exists (care rule 19). So a leader may see
-   someone as *Not contacted* after an elder's *Elders only* visit; that is accepted.
+   someone as *New · nothing noted yet* after an elder's *Elders only* visit; that is accepted.
 
 ### Part 1: People to check on
 
@@ -181,8 +181,9 @@ Thresholds are constants in membership-management (`MISSED_MEETINGS_MIN = 3`, `N
       come since joining" / "Faltó a las últimas {n} reuniones · no ha venido desde que se unió".
     - `noChurch`: "Hasn't been at church the last {n} Sundays" / "No ha venido a la iglesia los
       últimos {n} domingos".
-    - `new`: "New in the group since {date} · not contacted yet" / "Nuevo en el grupo desde el {date}
-      · aún sin contacto".
+    - `new`: "New in the group since {date} · nothing noted yet" / "Nuevo en el grupo desde el {date}
+      · nada registrado aún". Any touch (rule 1) clears it, not only contact, so the copy says
+      "noted", as `quiet` does.
     - `quiet`: "Comes to the group · nothing noted in {n} days" / "Viene al grupo · nada registrado en
       {n} días"; no touch ever: "Comes to the group · nothing noted yet" / "Viene al grupo · nada
       registrado aún".
