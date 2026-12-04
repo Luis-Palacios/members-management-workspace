@@ -73,7 +73,7 @@ endpoint (rule 27) and the outbox for later email (rule 41) exist.
   - Part 2 (approved), Part 2 rows of the same page:
     - *The Care page*: `CareList` (tweaks `tab`: `attention` | `open` | `unread` | `prayer` |
       `closed`; `user`; `state`; `size`; `lang`; `mode`) and `Sidebar` (`care`: `on`, `active`:
-      `care`). Variants: `CareList-Open`, `CareList-Leader`, `CareList-Prayer-Leader`,
+      `care`; with `careCalendar: on` too, *Care calendar* shows right after *Care*). Variants: `CareList-Open`, `CareList-Leader`, `CareList-Prayer-Leader`,
       `CareList-Empty`, `CareList-Phone-Dark-ES`, `Sidebar-Care`.
     - *A care's page*: `CareDetail` (`care`: `marisol` | `lucia` | `carmen` | `teresa`; `user`;
       `overlay`: `none` | `update` | `close`) and `CareLogForm` (`variant`: `care`, the *Add
@@ -367,7 +367,9 @@ Numbered after rule 46 so the existing rule numbers stay put. Decided November 2
     page opens the form with the picked day as the date and nobody in *About*; the **+** on a
     month day does the same for that day.
 55. **Where it goes in Part 2.** Part 2's **Care** page (rule 39) gains a *Calendar* tab at the same
-    route, and its *Care* sidebar item replaces *Care calendar*. A care's own entries show on the
+    route. The sidebar keeps *Care calendar* as its own item, right after *Care* (changed December
+    4, 2026: at first *Care* replaced it); on `/care/calendar` only *Care calendar* is highlighted,
+    not *Care* as well. A care's own entries show on the
     calendar like any other (inside a care they follow rule 18), with "Care: {title}" in the panel
     for viewers who can open the care (rule 37).
 
