@@ -6,7 +6,7 @@ visit, or someone telling an elder about a member. Today none of that has a home
 conversation comments and gets lost. And some of it isn't one event but **something going on**
 (a family crisis, an illness) that has to be followed until it's resolved, without being forgotten.
 
-Five pieces of work, shipped in this order:
+Five parts, shipped in this order:
 
 - **Part 1: the care log.** A **care log entry** (*registro de cuidado*) records that something
   happened, or is planned: a call, messages, a meeting, a visit, something we heard, a note. It is
@@ -32,116 +32,35 @@ Five pieces of work, shipped in this order:
   attention* first, so none goes stale. A care can be started from a blank form, a report note, a
   follow-up item, a conversation or a care log entry; the source stays linked.
 
-**Status:** rules agreed (November 6, 2026). Design approved for both parts and repo handoffs
-written (November 6, 2026).
-**Part 1 (care log) is implemented and merged in all three repos** (November 24, 2026: auth-server
-#42, membership-management #80 and #81, staff-app #117 and #118). Decisions taken while building it
-are folded into rules 1, 3, 6, 8, 11 and 12 below, each marked *(Part 1 build)*. **Part 1b (care
-calendar) is implemented and merged** (November 24, 2026: membership-management #82, staff-app #119;
-auth-server and design-canvas had nothing to do). Its build decisions are folded into rules 3, 8, 48,
-52 and 56 below, each marked *(Part 1b build)*; the rest lives in the two handoffs' *Part 1b*
-sections. **Part 1c (notes) is implemented and merged** (December 1, 2026:
-membership-management #83, staff-app #120; auth-server had nothing to do). Its build decisions are
-folded into rules 59 and 62 and the *Contracts* below, each marked *(Part 1c build)*; the rest lives
-in the two handoffs' *Part 1c* sections. **Part 1d (planned messages, care from the report
-editor) is implemented and merged** (December 3, 2026: design-canvas #7, membership-management #84,
-staff-app #121; auth-server had nothing to do). Its review decisions are folded into rules 67 and 68
-(past-due queued plans are created; *Submit without it* for an entry its writer can no longer fix);
-the rest lives in the two handoffs' *Part 1d* sections (among them: *Log care* shows once the draft
-has saved, a planned entry's date starts at today, and the refused-submit `reason` is never
-`retry`). **Part 2 (care)
-follows it**, on `feature/care`. Report conversations Part 2 (email) is on `main`, so the owner picker's auth-server
-endpoint (rule 27) and the outbox for later email (rule 41) exist.
+**Status:** done (December 4, 2026), every part merged:
+
+| Part | Merged |
+| --- | --- |
+| 1, care log (Nov 24) | auth-server #42, membership-management #80 and #81, staff-app #117 and #118 |
+| 1b, care calendar (Nov 24) | design-canvas #4 and #5, membership-management #82, staff-app #119 |
+| 1c, notes (Dec 1) | design-canvas #6, membership-management #83, staff-app #120 |
+| 1d, planned messages, care from the report editor (Dec 3) | design-canvas #7, membership-management #84, staff-app #121 |
+| 2, care (Dec 4) | auth-server #43, membership-management #85, staff-app #123, design-canvas #9 |
+
+The details live in code and in the three handoffs: `auth-server/docs/CARE-HANDOFF.md`,
+`membership-management/docs/CARE-API-HANDOFF.md` and `staff-app/docs/design/CARE.md`. This file keeps
+the decisions: decisions taken while building are folded into the rules, marked *(Part N build)*.
+Migrations ship before staff-app: membership-management's run first on every deploy (Part 2:
+`2440b0ac786a`). The one follow-up open is a closed care's real closing date on the Care list rows
+(membership-management #86, staff-app #124).
 
 - **Depends on:** `small-group-reports.md` (*reports rule N*; rule 9 observations),
   `report-conversations.md` (*conversations rule N*), `prayer-follow-up.md` (section threads),
   `report-tags.md` (*tags rule N*: the timeline, rules 19–24), `inactive-guests.md` (rule 15, typed
   timeline entries), `guest-small-groups.md` (guest scope, rule 17), `roles-and-permissions.md`
   (*permissions rule N*), `small-group-leader-access.md`.
-- **Design:** Staff App canvas (https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1), page **"Care"**.
-  Each row's blue rules note matches this spec. Part 1 (approved):
-  - Row *Care log · logging care*: `CareLogForm` (tweaks `variant`: `new` | `complete`; `kind`;
-    `when`: `done` | `planned`; `from`: `person` | `conversation` | `report`; `visibility`;
-    `viewer`; `size`; `lang`; `mode`). Variants: `CareLog-Call`, `CareLog-Planned`,
-    `CareLog-Heard`, `CareLog-Complete`, `CareLog-Leader-Message`, `CareLog-Phone-Dark-ES`.
-  - Row *on the person timeline*: `PersonTimeline` (tweak `care`: `off` | `on`, plus the existing
-    ones) and `MemberDetail` (`care`). Variants: `MemberDetail-Timeline-Care`,
-    `MemberDetail-Activity-Care`, `PersonTimeline-Care`, `PersonTimeline-Care-Leader`,
-    `PersonTimeline-Care-Filter`, `PersonTimeline-Care-Guest`, `PersonTimeline-Care-Phone-Dark-ES`.
-  - Row *Coming up on the dashboards*: `LeaderDashboard` (tweak `care`). Variants:
-    `LeaderDashboard-Elder-Care`, `LeaderDashboard-Care`, `LeaderDashboard-Care-Phone-Dark-ES`.
-  - Part 2 (approved), Part 2 rows of the same page:
-    - *The Care page*: `CareList` (tweaks `tab`: `attention` | `open` | `unread` | `prayer` |
-      `closed`; `user`; `state`; `size`; `lang`; `mode`) and `Sidebar` (`care`: `on`, `active`:
-      `care`; with `careCalendar: on` too, *Care calendar* shows right after *Care*). Variants: `CareList-Open`, `CareList-Leader`, `CareList-Prayer-Leader`,
-      `CareList-Empty`, `CareList-Phone-Dark-ES`, `Sidebar-Care`.
-    - *A care's page*: `CareDetail` (`care`: `marisol` | `lucia` | `carmen` | `teresa`; `user`;
-      `overlay`: `none` | `update` | `close`) and `CareLogForm` (`variant`: `care`, the *Add
-      update* form with the next check-in). Variants: `CareDetail-Update`, `CareDetail-Lucia-Leader`,
-      `CareDetail-NeedsOwner`, `CareDetail-Close`, `CareDetail-Closed`, `CareDetail-Phone-Dark-ES`.
-    - *Starting care, adding to care*: `StartCareForm` (`variant`: `start` | `edit`; `from`:
-      `blank` | `followUp` | `observation` | `careLog`; `visibility`; `own`; `viewer`),
-      `AddToCareDialog` (`from`: `note` | `careLog`) and `CareMenu` (the row menu: *Log care*,
-      *Start care*, *Add to care*, and the linked-care chip). Variants: `StartCare-Blank`,
-      `StartCare-FromFollowUp`, `StartCare-Leader-NoOwner`, `StartCare-Leader-Private`,
-      `StartCare-FromCareLog`, `StartCare-Edit`, `StartCare-Phone-Dark-ES`, `AddToCare`,
-      `AddToCare-Entry`.
-    - *On the dashboards and the timeline*: `LeaderDashboard` and `PersonTimeline` / `MemberDetail`
-      (`care`: `full`). Variants: `LeaderDashboard-Elder-CareFull`, `LeaderDashboard-CareFull`,
-      `MemberDetail-Timeline-CareFull`, `PersonTimeline-CareFull-Leader`.
-  - Not drawn: the status menu (open ↔ monitoring) on the status pill; the owner picker's list;
-    email (rule 41).
-  - **Part 1b (approved November 25, 2026, design-canvas #4; built):** rows *Part 1b · Care
-    calendar and Add to calendar* (`CareCalendar`, `CareCalendarEntry`, `AddToCalendarMenu`,
-    `AddToCalendar`, `Sidebar` `careCalendar: on`) and *Part 1b · A care log entry's page*
-    (`CareLogEntry`). Choices the boards settle: a month cell shows 2 entries, then "+N more"
-    (opens the agenda); done soft blue, planned a dashed outline, past due amber; weeks start
-    Sunday (en) or Monday (es). `CareCalendar`'s leader *All* hint matches rules 3 and 8
-    (design-canvas #5): "Care about people in your groups, and entries you wrote or took part in."
-  - **Part 1c (approved November 25, 2026, design-canvas #6)**, row *Part 1c · Notes from those who
-    took part*, its blue rules note matching rules 59–63:
-    - `PersonTimeline` gains `notes`: `off` | `collapsed` | `open` | `expanded`. Variants:
-      `PersonTimeline-CareNotes`, `PersonTimeline-CareNotes-Open-Leader`,
-      `PersonTimeline-CareNotes-Expanded`, `PersonTimeline-CareNotes-Phone-Dark-ES`.
-    - `CareLogEntry` gains `entry`: `doneNotes` and `note`: `none` | `add` | `edit` | `delete`.
-      Variants: `CareLogEntry-Notes`, `CareLogEntry-Note-Add`, `CareLogEntry-Note-Edit-Leader`,
-      `CareLogEntry-Note-Delete-Leader`, `CareLogEntry-Notes-Phone-Dark-ES`.
-    - `CareCalendarEntry` gains `entry`: `doneNotes` and `more`: `closed` | `open`. Variants:
-      `CareCalendar-Entry-Notes`, `CareCalendar-Entry-Notes-Expanded`.
-    - Choices the boards settle: notes oldest first, each with initials, writer ("(you)"), date and
-      "edited"; the form says "Everyone who can see this entry sees your note." with a 0 / 4000
-      counter; *Delete* confirms inline ("Delete your note? It can't be brought back." · *Delete
-      note* / *Keep it*); *Add your note* in the calendar panel opens the entry's page with the form
-      open (one form, not a second one in the panel); long notes clamp to 4 lines with *Show more*
-      on the timeline and the panel (rule 62).
-  - **Part 1d (approved December 2, 2026, design-canvas #7)**, row
-    *Part 1d · Care from the report editor, and planned messages*, its blue rules note matching
-    rules 64–72:
-    - `ReportForm` gains `care`: `off` | `on` | `queued` | `form` (*Log care* on each row in both
-      modes, queued chips, the form over the editor, the submit dialog's count). Variants:
-      `ReportForm-Care-Person`, `ReportForm-Care-Person-Form`, `ReportForm-Care-Quick`,
-      `ReportForm-Care-Submit`, `ReportForm-Care-Phone-Dark-ES`.
-    - `CareLogForm` gains `from`: `reportDraft`, and a message can be planned. Variants:
-      `CareLog-FromReport`, `CareLog-PlannedMessage`. `AddToCalendarMenu` gains `entry`: `message`.
-    - `ReportDetail` gains `care`: `off` | `on` | `empty` and `toast`: `careSaved`. Variants:
-      `ReportDetail-CareFromReport`, `-Submitted`, `-Elder`, `-Empty`, `-Phone-Dark-ES`.
-    - Choices the boards settle: *Log care* sits beside the note button (the list's last column
-      becomes *Note and care*); chips are dashed for plans, solid for done, like the calendar; the
-      form's save button says *Add to report*; the section sits under *Attendance*, by date, each
-      row with kind, *About*, date, by whom and from which row or section.
-- **Repo handoffs (the work, stage by stage):**
-  - `auth-server/docs/CARE-HANDOFF.md` (small: two resources)
-  - `membership-management/docs/CARE-API-HANDOFF.md`
-  - `staff-app/docs/design/CARE.md` (uses the filled open-hands `CareIcon` from the canvas's
-    `Sidebar` board for care everywhere; prayer keeps the heart)
-  - Part 1b: the *Part 1b* sections of the membership-management and staff-app handoffs above
-    (done, merged).
-  - Part 1c: the *Part 1c* sections of the same two handoffs (done, merged).
-  - Part 1d: the *Part 1d* sections of the same two handoffs (done, merged).
-- **Branch name in every repo:** `feature/care-log` for Part 1, `feature/care-calendar` for Part 1b,
-  `feature/care-log-notes` for Part 1c, `feature/care-log-from-report` for Part 1d, `feature/care`
-  for Part 2 (the workspace branch hook
-  requires the prefix).
+- **Design:** Staff App canvas (https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1), page **Care**,
+  one row per part, each with a blue rules note matching this spec (Part 1: the log form, the person
+  timeline, *Coming up*; 1b: the calendar, *Add to calendar*, an entry's page; 1c: notes; 1d: care
+  from the report editor; 2: the Care page, a care's page, starting and adding to care, the
+  dashboards). Care uses the filled open-hands `CareIcon` from the `Sidebar` board everywhere;
+  prayer keeps the heart. Not drawn: the status menu on the status pill, the owner picker's list,
+  email (rule 41).
 
 ## Words
 
@@ -167,35 +86,6 @@ The UI never says "case" or "caso": they sound legal or clinical. Code may use `
 
 *Pastoral* is avoided in Spanish labels: leaders and co-leaders log care too, not only pastors and
 elders.
-
-## Implementation order
-
-Part 1, care log:
-1. `auth-server`: the `careLog` resource (rule 40). One stage.
-2. `membership-management`: tables and routes for entries (rules 1–12); the `careLog` timeline
-   source (rule 13).
-3. `staff-app`: the log form, the timeline entry, *Log* on the person page and from report rows and
-   conversations, *Coming up* on the dashboards (rule 11).
-
-Part 1b, care calendar: **done** (membership-management #82, staff-app #119, November 24, 2026).
-
-Part 1c, notes: **done** (design-canvas #6, membership-management #83, staff-app #120, December 1,
-2026; auth-server had nothing to do).
-
-Part 1d, planned messages and care from the report editor: **done** (design-canvas #7,
-membership-management #84, staff-app #121, December 3, 2026; auth-server had nothing to do).
-Deploy membership-management first: migration `9c4f1e7a3b60` must run before staff-app ships.
-
-Part 2, care (after `for-you.md` is built, so its dashboard block lands on For you):
-4. `auth-server`: the `care` resource (rule 40). One stage.
-5. `membership-management`: tables, the access function (rule 18), create / update / owners /
-   status / read routes; entries inside a care; links and *Start care from…* (rules 34–37); the
-   Care lists and counts; the `care` timeline source (rule 38); owner options (rule 27).
-6. `staff-app`: the Care page, the care page, the start form, *Start care* / *Add to care* from
-   each source, the sidebar badge and dashboard blocks.
-
-One repo per Claude Code session, as usual. Part 1 can ship and be used on its own; so can 1b, 1c
-and 1d, each on top of the one before.
 
 ## Rules (decided, don't reopen)
 
@@ -314,7 +204,8 @@ Numbered after rule 46 so the existing rule numbers stay put. Decided November 2
       "Call · Óscar A." / "Llamada · Óscar A."; with more people, "+N" ("Visit · Óscar A. +1").
       An *Elders only* entry (`private`) gets a neutral title with no name: "Care call" /
       "Llamada de cuidado" (likewise for message, meeting and visit: "Care message" / "Mensaje de
-      cuidado").
+      cuidado"). *(Part 2 build)* So does an entry inside a care: it has no visibility of its own
+      and its care may be *Elders and owners*.
     - **Description:** one line, "Care log entry in ekklesiaio", and the link to the entry's page,
       `/care-log/{id}` (rule 56; it needs signing in and still applies rule 8). Never the purpose
       or outcome text, *Others*, *heard from*, the participants' names or the visibility.
@@ -517,7 +408,9 @@ have to hold the idea until the report is submitted.
     timeline source (as conversations rule 23):
     `care: all` → yes; otherwise needs `care: view` and one of: an owner; `peoplesLeaders` with a
     person in scope; `allLeaders`. Starting a care doesn't give access by itself: a leader who
-    starts a `private` care without owning it loses it (the form warns).
+    starts a `private` care without owning it loses it (the form warns). *(Part 2 build)* Ownership
+    resolves through the member's account link (`members.user_id`), never a stored user id: an owner
+    whose member is unlinked opens nothing through ownership until it is linked again.
 19. **No hint of what you can't open.** Outside the audience a care is 404, and it appears nowhere:
     not in lists, counts, timelines, or as "linked to a care" on its sources. The one exception is a
     prayer summary someone chose to share (rule 32).
@@ -544,7 +437,8 @@ have to hold the idea until the report is submitted.
 
 24. **Owners** are zero or more members linked to users who have `care: view` and can open the care.
     A leader can own a care: often the leader is the one who walks with the person, and the elders
-    just need to know.
+    just need to know. *(Part 2 build)* One of the care's own people can't own it (rule 43): not on
+    start, adding an owner or *Take it*, and they can't be added to the people of a care they own.
 25. **Needs an owner:** a care with no owners. Anyone who can open it can **Take it** (become its
     owner); that clears it for everyone (a shared queue, like conversations rule 12).
 26. **Adding and removing owners:** owners and `care: all`. An elder **steps in** by adding
@@ -578,7 +472,8 @@ have to hold the idea until the report is submitted.
     (`care: view`) whatever the visibility, e.g. *"Pray for the Pérez family: a hard season with
     their teenage daughter."* It shows on the Care page's **For prayer** tab with its date and who
     shared it, **without** the title, people or a link unless the viewer can open the care. Writing
-    names in it is the owner's choice. Clearing it hides it everywhere.
+    names in it is the owner's choice. Clearing it hides it everywhere. *(Part 2 build)* Without
+    `care: all`, the tab and its count leave out cares about the viewer's own member (rule 43).
 33. **Not on Prayer & follow-up** in v1, and **no WhatsApp copy** of prayer summaries yet (rule 45).
 
 #### Starting from something else
@@ -589,7 +484,10 @@ have to hold the idea until the report is submitted.
     - a report section item (prayer, praise or follow-up), prefilled with the item's tagged people;
     - a conversation thread (person or section);
     - a care log entry, which moves inside the new care (its visibility then follows the care, and
-      the form warns if that narrows or widens who sees it).
+      the form warns if that narrows or widens who sees it). *(Part 2 build)* The move waits until
+      that warning has loaded for the current choice, and stays blocked if it can't be read.
+    *(Part 2 build)* An attendance row that has a conversation acts for its thread, as *Log care*
+    does.
 35. **Add to care…** on the same sources links them to an existing open care the viewer can update.
     A care log entry moves inside it (same warning).
 36. **Links, not copies:** the stream shows "Started from the report of Oct 12 · Nuevos Jueves" (or
@@ -641,6 +539,9 @@ have to hold the idea until the report is submitted.
     preferences. A Part 3 once Part 2 is in use.
 42. Configurable check-in suggestions, care categories or tags, attachments, @mentions.
 43. The person seeing anything about their own care (never, unless a later spec says otherwise).
+    *(Part 2 build)* Enforced: without `care: all`, a care about your own member is closed to you
+    everywhere (lists, counts, prayer, timeline), and so are its entries, even ones naming you in
+    *With*.
 44. Push notifications, calendar invites for planned meetings, syncing with WhatsApp. *(Updated
     November 24, 2026)* **Calendar invitations** go with rule 41's care emails (a Part 3): an `.ics`
     invitation emailed to the author and to participants who can see the entry (rule 3), through
@@ -653,65 +554,13 @@ have to hold the idea until the report is submitted.
 46. A safeguarding policy (who must be told, what may be written down for minors). Nothing official
     exists today; if one is adopted, it likely forces `private` plus named owners for some cares.
 
-## Data model (sketch for the handoffs)
+## Across the repos
 
-membership-management, own Postgres. `user_id` columns are strings with no foreign key (auth-server
-is another database). A "person" column pair is `member_id` / `guest_id`, exactly one set (check
-constraint), as for tags.
-
-| Table | Columns (beyond `id`) |
-| --- | --- |
-| `care_log_entries` | `kind`, `meeting_mode` null, `status`, `occurred_on`, `occurred_at_time` null, `text` null, `heard_from` null, `others` null, `visibility` null (null inside a care), `care_case_id` null FK, `author_user_id`, `author_member_id` FK, `completed_at` null, `cancel_reason` null, source link columns (rule 12), `created_at`, `edited_at`, `deleted_at` |
-| `care_log_entry_people` | `entry_id` FK cascade, person pair; unique per entry and person |
-| `care_log_entry_participants` | `entry_id` FK cascade, `member_id` FK |
-| `care_log_entry_revisions` | `entry_id` FK, `text`, `created_at` |
-| `care_log_entry_notes` (Part 1c) | `entry_id` FK cascade, `author_user_id`, `author_member_id` FK, `text`, `created_at`, `edited_at`, `deleted_at`; unique per entry and author member among rows not deleted |
-| `care_log_entry_note_revisions` (Part 1c) | `note_id` FK, `text`, `created_at` |
-| `report_care_drafts` (Part 1d) | `report_id` FK cascade, `author_user_id`, `author_member_id` FK, person pair (the row), `payload` jsonb (the `POST /care-log` body), `author_perms` jsonb (the writer's `perms` at their last save, to re-check their scope at submit), `created_at`, `updated_at` |
-| `care_cases` | `title`, `description`, `others` null, `prayer_summary` null, `prayer_summary_by_member_id` null, `prayer_summary_at` null, `status`, `urgent`, `visibility`, `next_check_in_on` null, `started_by_user_id`, `started_by_member_id`, `created_at`, `last_activity_at`, `closed_at` null, `closing_note` null |
-| `care_case_people` | `care_case_id` FK cascade, person pair; unique |
-| `care_case_owners` | `care_case_id` FK cascade, `member_id` FK, `user_id`, `added_by_user_id`, `added_at`; unique |
-| `care_case_events` | `care_case_id` FK cascade, `kind`, `data` jsonb, `by_user_id`, `by_member_id` null, `created_at` |
-| `care_case_links` | `care_case_id` FK cascade, `source_kind` (`attendance`, `section`, `conversation`), source columns null FK (set null on delete), `created_by_user_id`, `created_at` |
-| `care_case_reads` | `care_case_id` FK cascade, `user_id`, `last_read_at`; unique |
-| `care_case_revisions` | `care_case_id` FK, `field`, `value`, `by_user_id`, `created_at` |
-
-`last_activity_at` works like conversations rule 17 (set on every entry and event, never moved
-back) and drives *Unread* and ordering.
-
-## Contracts (sketch; the handoffs fix the details)
-
-- `POST /care-log`, `GET /care-log/{id}`, `PATCH /care-log/{id}`, `DELETE /care-log/{id}`,
-  `POST /care-log/{id}/complete`, `POST /care-log/{id}/cancel`, `GET /care-log/coming-up`,
-  `GET /care-log/people-search`, `POST /care-log/audience` *(Part 1 build: rule 3's warning)*.
-- Part 1b: `GET /care-log?from=&to=&mine=&groupId=&kind=` (rule 53). *Add to calendar* is built in
-  staff-app from the entry it already has (rules 47–48). The participants change (rule 3) widens
-  the visibility condition behind every read (`GET /care-log/{id}`, `coming-up`, the timeline
-  source, `GET /care-log`); `POST /care-log/audience` then reports who **gains** the entry instead
-  of who misses it (the handoff fixes the field names). The entry page (rule 56) uses
-  `GET /care-log/{id}`.
-- Part 1c: `POST /care-log/{id}/notes`, `PATCH /care-log/{id}/notes/{noteId}`,
-  `DELETE /care-log/{id}/notes/{noteId}`; `CareLogEntrySchema` gains `notes` (writer, text, dates,
-  `canEdit`) and `canAddNote`; the timeline's `careLog` item gains the notes too (or a count, the
-  handoff decides). Errors: 403 when the caller isn't the author or a participant, 409 when they
-  already have a note, 422 when the entry isn't done or has no participants. *(Part 1c build)* The
-  timeline carries the full notes (its item embeds the entry), not a count. Codes: 403
-  `not_participant` / `not_note_writer`, 409 `note_exists` / `link`, 422 `not_done` /
-  `no_participants` / `text`, plain 404 outside the audience or for a missing note.
-- Part 1d: `kind: message` accepted with `status: planned`. Queued entries:
-  `GET|POST /small-group-reports/{reportId}/care-drafts`,
-  `PATCH|DELETE /small-group-reports/{reportId}/care-drafts/{id}` (the writer's own only, 404
-  otherwise; 409 `submitted` once the report is submitted; 422 `row`, `too_many`). Report submit
-  gains 422 `care_draft` (rule 68) and `careEntriesCreated` (the caller's own).
-  `GET /small-group-reports/{reportId}/care-log`: the section's entries (`CareLogEntrySchema`, the
-  usual visibility condition, no paging). The handoff fixes the shapes.
-- `GET /members|guests/{id}/timeline` gains entries of kind `careLog` (Part 1) and `care` (Part 2).
-  staff-app skips kinds it doesn't know, so the API can ship them first.
-- `GET /care-cases?tab=attention|open|unread|prayer|closed&mine=&urgent=&group=`,
-  `GET /care-cases/counts`, `POST /care-cases`, `GET /care-cases/{id}` (with the stream),
-  `PATCH /care-cases/{id}`, `POST /care-cases/{id}/status`, `POST /care-cases/{id}/take`,
-  `POST|DELETE /care-cases/{id}/owners[/{memberId}]`, `POST /care-cases/{id}/read`,
-  `POST /care-cases/{id}/links`, `GET /care-cases/owner-options`.
-- Errors staff-app tells apart (status + a phrase from `detail`): 409 `link` (no linked member),
-  422 `check-in` (missing or in the past), 422 `closing note`, 403 `owner` (owner-only action),
-  404 for anything outside the audience.
+- Cross-service references (`author_user_id`, owners' `user_id`) are strings with no foreign key;
+  a person is a `member_id` / `guest_id` pair, exactly one set, as for tags.
+- `last_activity_at` works like conversations rule 17 (set on every entry and event, never moved
+  back) and drives *Unread* and ordering.
+- `GET /members|guests/{id}/timeline` carries kinds `careLog` and `care`; staff-app skips kinds it
+  doesn't know, so the API can ship a new kind first.
+- The routes, shapes and error codes live in membership-management's `docs/CARE-API-HANDOFF.md` and
+  its code, and in staff-app's `api/care-log-api/` and `api/care-cases-api/` types.
