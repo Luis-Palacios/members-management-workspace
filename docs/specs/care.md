@@ -40,14 +40,13 @@ Five parts, shipped in this order:
 | 1b, care calendar (Nov 24) | design-canvas #4 and #5, membership-management #82, staff-app #119 |
 | 1c, notes (Dec 1) | design-canvas #6, membership-management #83, staff-app #120 |
 | 1d, planned messages, care from the report editor (Dec 3) | design-canvas #7, membership-management #84, staff-app #121 |
-| 2, care (Dec 4) | auth-server #43, membership-management #85, staff-app #123, design-canvas #9 |
+| 2, care (Dec 4) | auth-server #43, membership-management #85 and #86, staff-app #123 and #124, design-canvas #9 |
 
 The details live in code and in the three handoffs: `auth-server/docs/CARE-HANDOFF.md`,
 `membership-management/docs/CARE-API-HANDOFF.md` and `staff-app/docs/design/CARE.md`. This file keeps
 the decisions: decisions taken while building are folded into the rules, marked *(Part N build)*.
 Migrations ship before staff-app: membership-management's run first on every deploy (Part 2:
-`2440b0ac786a`). The one follow-up open is a closed care's real closing date on the Care list rows
-(membership-management #86, staff-app #124).
+`2440b0ac786a`).
 
 - **Depends on:** `small-group-reports.md` (*reports rule N*; rule 9 observations),
   `report-conversations.md` (*conversations rule N*), `prayer-follow-up.md` (section threads),
