@@ -233,14 +233,37 @@ Thresholds are constants in membership-management (`MISSED_MEETINGS_MIN = 3`, `N
 
 30. **Leader activity** (`/dashboard/leaders`, menu item after *People to check on*, full roles
     only; anyone else `notFound()`): every open group and every leader (rule 23), with a group
-    filter. Groups sorted by name; leaders by name. Elders see every touch and entry (`careLog: all`,
-    `care: all`, `viewObservations`).
-31. **My activity** (`/dashboard/activity`, menu item after *People to check on*, leaders and
-    deacons only): the same numbers for **their own** groups and **themselves** only. Full roles
-    have no *My activity*: they find themselves on *Leader activity*.
+    filter that narrows both the groups and the leaders (to that group's leaders). Groups sorted by
+    name; leaders by name. Above the groups, a row of **church totals** for the period (reports filed
+    of expected, people reached of roster, cares owned, overdue check-ins): sums of the groups and
+    leaders shown, computed in staff-app, so they follow the group filter. Elders see every touch and
+    entry (`careLog: all`, `care: all`, `viewObservations`).
+31. **My activity** (`/dashboard/activity`, the **last** item under Dashboard, after *Prayer &
+    follow-up*, leaders and deacons only): the same numbers for **their own** groups and
+    **themselves** only, with no group filter and no totals row. Full roles have no *My activity*:
+    they find themselves on *Leader activity*. Unlinked: "Link your account to a member to see your
+    activity." / "Vincula tu cuenta a un miembro para ver tu actividad."; leading no group: "You
+    don't lead a group right now." / "No diriges ningún grupo por ahora."
 32. **No ranking, no comparing.** No sort by a metric, no position, no church average beside a
     leader's number, no "top leaders". Plain numbers with neutral labels. Red (danger) only for what
     is already overdue elsewhere in the app: not-filed reports, past-due plans, overdue check-ins.
+    Every figure (segmented bar, meter, dot row) shows one group's or one leader's own numbers
+    against its own whole, never on a scale shared with another group or leader. Kept on purpose
+    (Dec 4, 2026); relaxing it is a spec change (see *Later*).
+
+#### Copy (en / es), Part 2
+
+The approved boards (canvas page *Insights*, rules note) hold the full wording; the main labels:
+*By group* / *Por grupo*, *By leader* / *Por líder*, *Your groups* / *Tus grupos*, *You* / *Tú*;
+*Reports* (*Filed* / *Enviados*, *No meeting* / *Sin reunión*, *Not filed* / *Sin reporte*), badges
+*All filed* / *Todos enviados* and *{n} not filed* / *{n} sin reporte*; *Within 2 days* / *En 2 días
+o menos*; *Time to submit (median)* / *Tiempo para enviar (mediana)*; *Reply time (median)* /
+*Tiempo de respuesta (mediana)*, *{n} unanswered* / *{n} sin responder*; *Prayer, praise, follow-up
+per report* / *Oración, alabanza y seguimiento por reporte*; *Care log · wrote* / *Registro de
+cuidado · escritos*, *Care log · took part* / *Registro de cuidado · con participación*; *Planned
+care* / *Cuidado programado* (*Done* / *Hechos*, *Cancelled* / *Cancelados*, *Past due* /
+*Vencidos*); *Cares owned* / *Acompañamientos a cargo*, *{n} overdue* / *{n} vencidas*; *Overdue
+check-ins* / *Revisiones vencidas*. Numbers follow the language (2.3 and 86% / 2,3 and 86 %).
 
 ### Shared
 
@@ -365,6 +388,12 @@ Errors the staff app tells apart (status + a phrase from `detail`, never shown):
   kill switch.
 - **Gamification:** streaks, badges or goals built on Part 2's numbers. It will need history
   (weekly snapshots) and a deliberate decision on what's shown to whom; rule 32 stays until then.
+  Options weighed on Dec 4, 2026 if rule 32 is ever relaxed: comparison views for elders only (a
+  sortable table, never shown to leaders); a leader against their own previous period (needs
+  snapshots or a second period read); anonymous church benchmarks; milestone badges with nothing
+  shown for missing them.
+- **Plans by planned date:** completing a plan overwrites `occurred_on`, so Part 2 counts plans by
+  the day they happened. Counting by the planned day needs a planned-date column.
 - **Thresholds as church settings** instead of constants.
 - **Trends and charts** over time; exports.
 - **Who wrote an observation**, so notes per report can be per leader.
