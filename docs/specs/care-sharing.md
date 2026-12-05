@@ -8,8 +8,9 @@ links to the entry, and **Seen by** on the entry so the sharer knows who has rea
 **one conversation per entry**, so the elders can answer, and the reply lands in the same
 Conversations inbox and *Needs my reply* queue as report conversations.
 
-**Status:** drafted December 5, 2026. Part 1 boards approved and merged the same day
-(design-canvas PR #12); Part 1 steps 1–3 and all of Part 2 not started.
+**Status:** drafted December 5, 2026. **Part 1 done** (December 5, 2026: `design-canvas` PR #12,
+`auth-server` PR #44, `membership-management` PR #90, `staff-app` PR #130, all merged to `main`
+behind `CARE_LOG_SHARE_NOTIFICATIONS_ENABLED`); Part 2 not started.
 
 - **Depends on:** `care.md` (*care rule N*: the entry, its audience rule 8, participants rule 3,
   completing a plan rule 6, the report editor queue rules 64–68, entries inside a care rule 9),
@@ -42,11 +43,11 @@ Each part ships on its own; Part 2 starts after Part 1 is merged.
 0. `design-canvas`: the Part 1 boards. Approved before staff-app starts. **Done** (PR #12): Care page,
    row *Sharing*. The components' share tweaks default to off, so every older board shows the flag-off
    look. Not drawn: the share email and push (their copy is rule 14).
-1. `auth-server`: template `care-log.shared` (email en/es and push copy) and its path.
+1. `auth-server`: template `care-log.shared` (email en/es and push copy) and its path. **Done** (PR #44).
 2. `membership-management`: the share table, routes, the outbox event and its consumer, the
-   category, the flag, the entry schema's new fields, the report-draft flag.
+   category, the flag, the entry schema's new fields, the report-draft flag. **Done** (PR #90).
 3. `staff-app`: the share button and dialog, the checkbox in three forms, *Seen by*, the
-   notification row, the My profile row. Needs 2's API types.
+   notification row, the My profile row. Needs 2's API types. **Done** (PR #130).
 
 Steps 1 and 2 can run **in parallel**: this spec fixes the template name, `data` and path. Step 3
 waits for 2 to be reviewed (it regenerates the API types).
