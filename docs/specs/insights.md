@@ -26,7 +26,8 @@ The details live in code and in the two handoffs: `membership-management/docs/IN
 and `staff-app/docs/design/INSIGHTS.md` (with the browser checks). This file keeps the decisions;
 decisions taken while building are folded into the rules, marked *(build)*. auth-server is untouched,
 and there are no migrations: everything is computed on read (rule 34), so nothing has a deploy order.
-Each handoff's *Design review fixes* stage stays open for the design review.
+The design review (Dec 5, 2026) added solid segment tokens and the not-found tab title (staff-app
+`fix/insights-design-review`); its other answers are folded into the rules.
 
 - **Depends on:** `small-group-reports.md` (*reports rule N*: 9 observations, 10 not filed, 11
   missed streak, 12 church Sunday, 13 no meeting), `groups-dashboard.md`, `report-tags.md`,
@@ -103,8 +104,8 @@ Thresholds are constants in membership-management (`MISSED_MEETINGS_MIN = 3`, `N
 7. **`new`**: their current membership period in that group started **7 to 30 days** ago, and they
    have **no touch** the viewer can see dated on or after `joined_at`. Before day 7 it isn't a gap
    yet; after day 30 `quiet` takes over. *(build)* The row's *Last noted* line shows the latest touch
-   of any date, so a `new` person can read "Last noted" from before they joined; raised for the
-   design review.
+   of any date, so a `new` person can read "Last noted" from before they joined; kept at the design
+   review (Dec 5, 2026).
 8. **`quiet`**: in that group for more than 30 days, attended at least one of the group's last 4
    held reports, not listed for `missedMeetings`, and **no touch** the viewer can see in the last
    **60 days**.
@@ -214,10 +215,10 @@ Thresholds are constants in membership-management (`MISSED_MEETINGS_MIN = 3`, `N
       collation.
     - An empty list says so under its heading: "There are no open groups to show." / "No hay grupos
       abiertos para mostrar."; "No one leads these groups right now." / "Nadie dirige estos grupos
-      por ahora."
+      por ahora." Accepted at the design review, not drawn on the boards.
     - If the groups for the filter can't be read, the filter is hidden and `?groupId=` is ignored.
-    - A group with no expected report keeps its real figures (people reached, unanswered); the board
-      blanked them. For the design review.
+    - A group with no expected report keeps its real figures (people reached, unanswered), where the
+      board blanked them; kept at the design review.
 31. **My activity** (`/dashboard/activity`, the **last** item under Dashboard, leaders and deacons
     only): the same numbers for **their own** groups and **themselves**, with no filter and no
     totals. Full roles find themselves on *Leader activity*. Unlinked: "Link your account to a member
@@ -227,7 +228,9 @@ Thresholds are constants in membership-management (`MISSED_MEETINGS_MIN = 3`, `N
     leader's number, no "top leaders". Red (danger) only for not-filed reports, past-due plans and
     overdue check-ins. Every figure (segmented bar, meter, dot row) shows one group's or one leader's
     own numbers against its own whole. Kept on purpose (Dec 4, 2026); relaxing it is a spec change
-    (see *Later*).
+    (see *Later*). *(design review)* Segments are filled with the solid tokens `success-solid`,
+    `neutral-solid` and `danger-solid` (staff-app `tokens/`), each with a foreground that carries the
+    count at AA in both modes; the dark values are the boards'.
 
 #### Copy (en / es), Part 2
 
@@ -281,10 +284,9 @@ apart (status + a phrase from `detail`, never shown):
   snapshots or a second period read); anonymous church benchmarks; milestone badges with nothing
   shown for missing them.
 - **Plans by planned date:** needs a planned-date column (rule 27).
-- **Solid segment colors:** the boards' dark-mode green and red (`#3FAE7A`, `#E5655B`) have no token;
-  the pages use `success` / `danger`. A `success-solid` / `danger-solid` pair would match the boards
-  and lift the *No meeting* segment's dark contrast (4.47:1) to AA.
-- **A 404's tab title:** a page refused with `notFound()` keeps its own title ("Leader activity").
+- **The not-found tab title elsewhere:** the insights pages show "Page not found" in the tab when
+  they refuse a role (staff-app `lib/page-title.ts`); other pages that call `notFound()` still keep
+  their own title.
 - **Thresholds as church settings** instead of constants.
 - **Trends and charts** over time; exports.
 - **Who wrote an observation**, so notes per report can be per leader.
