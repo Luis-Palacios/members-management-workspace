@@ -536,6 +536,8 @@ have to hold the idea until the report is submitted.
 41. Reminders by email: a new care to elders, *Needs an owner*, overdue check-ins to owners,
     updates to owners. They'd use report conversations Part 2's outbox and *watching*-style
     preferences. A Part 3 once Part 2 is in use.
+    *(December 5, 2026)* Telling the elders about one entry, *Seen by* and a conversation per entry
+    are in `care-sharing.md`.
 42. Configurable check-in suggestions, care categories or tags, attachments, @mentions.
 43. The person seeing anything about their own care (never, unless a later spec says otherwise).
     *(Part 2 build)* Enforced: without `care: all`, a care about your own member is closed to you
