@@ -8,7 +8,8 @@ links to the entry, and **Seen by** on the entry so the sharer knows who has rea
 **one conversation per entry**, so the elders can answer, and the reply lands in the same
 Conversations inbox and *Needs my reply* queue as report conversations.
 
-**Status:** drafted December 5, 2026. Not started.
+**Status:** drafted December 5, 2026. Part 1 boards approved and merged the same day
+(design-canvas PR #12); Part 1 steps 1–3 and all of Part 2 not started.
 
 - **Depends on:** `care.md` (*care rule N*: the entry, its audience rule 8, participants rule 3,
   completing a plan rule 6, the report editor queue rules 64–68, entries inside a care rule 9),
@@ -38,7 +39,9 @@ Each part ships on its own; Part 2 starts after Part 1 is merged.
 
 **Part 1: share and seen**
 
-0. `design-canvas`: the Part 1 boards. Approved before staff-app starts.
+0. `design-canvas`: the Part 1 boards. Approved before staff-app starts. **Done** (PR #12): Care page,
+   row *Sharing*. The components' share tweaks default to off, so every older board shows the flag-off
+   look. Not drawn: the share email and push (their copy is rule 14).
 1. `auth-server`: template `care-log.shared` (email en/es and push copy) and its path.
 2. `membership-management`: the share table, routes, the outbox event and its consumer, the
    category, the flag, the entry schema's new fields, the report-draft flag.
