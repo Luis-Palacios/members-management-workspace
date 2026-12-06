@@ -42,7 +42,8 @@ Rules from the leader access spec are referred to as *access rule N*.
    group's meeting weekday. Future dates are refused (422).
 3. **Attendance is complete.** The report has exactly one row for each member whose membership
    period covers the meeting date (`joined_at <= date` and (`left_at` is null or `left_at >=
-   date`)). Missing or extra rows are 422. "Absent" is always an explicit `false`.
+   date`)). Missing or extra rows are 422. "Absent" is always an explicit `false`. The rows'
+   order is the group's (`group-member-order.md`).
 4. **Who can do what** (by role, then scope from the leader access spec):
    - `admin`, `elder`: view, create, edit and delete every group's reports.
    - `smallGroupLeader`, `deacon`: the same, only for groups in their scope. A deacon is treated
