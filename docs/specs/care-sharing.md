@@ -8,58 +8,30 @@ links to the entry, and **Seen by** on the entry so the sharer knows who has rea
 **one conversation per entry**, so the elders can answer, and the reply lands in the same
 Conversations inbox and *Needs my reply* queue as report conversations.
 
-**Status:** drafted December 5, 2026. **Part 1 done** (December 5, 2026: `design-canvas` PR #12,
-`auth-server` PR #44, `membership-management` PR #90, `staff-app` PR #130, all merged to `main`
-behind `CARE_LOG_SHARE_NOTIFICATIONS_ENABLED`); Part 2 not started.
+**Status:** done (December 5, 2026), merged in every repo.
+- **Part 1 (share and seen):** `design-canvas` #12, `auth-server` #44, `membership-management` #90,
+  `staff-app` #130. Behind `CARE_LOG_SHARE_NOTIFICATIONS_ENABLED` (default `false`).
+- **Part 2 (conversations on care log entries):** `design-canvas` #13, `auth-server` #45,
+  `membership-management` #91, `staff-app` #131. Comment notifications behind
+  `CARE_LOG_CONVERSATION_NOTIFICATIONS_ENABLED` (default `false`); threads work with it off.
 
-- **Depends on:** `care.md` (*care rule N*: the entry, its audience rule 8, participants rule 3,
-  completing a plan rule 6, the report editor queue rules 64–68, entries inside a care rule 9),
-  `notifications.md` (*notifications rule N*: one record, several channels; the lock-screen rule),
-  `report-conversations.md` (*conversations rule N*: sides, unread, *Needs my reply*, the throttle,
-  the inbox), `report-submitted-emails.md` (the outbox, consumer and preferences pattern),
-  `roles-and-permissions.md`. All are on `main` and deployed behind their flags.
-- **Repo handoffs (the work, stage by stage):**
+Deploy order: `auth-server` (templates `care-log.shared`, `care-log-conversation.new`, `.reply`),
+then `membership-management` (run Alembic migrations first), then `staff-app`. Turn on
+`CARE_LOG_SHARE_NOTIFICATIONS_ENABLED` and `CARE_LOG_CONVERSATION_NOTIFICATIONS_ENABLED` in
+`membership-management` once deployed (both follow notifications rule 3 for in-app and push).
+
+Only the decisions are kept here; the code and the repo handoffs hold the rest:
+
+- **Depends on:** `care.md`, `notifications.md`, `report-conversations.md`,
+  `report-submitted-emails.md`, `roles-and-permissions.md`.
+- **Repo handoffs:**
   - `auth-server/docs/CARE-SHARING-HANDOFF.md`
   - `membership-management/docs/CARE-SHARING-API-HANDOFF.md`
   - `staff-app/docs/design/CARE-SHARING.md`
-- **Branch name in every repo:** `feature/care-sharing`. Part 2 uses the same name on a new branch
-  from `main` once Part 1 is merged; fixes to a merged part go on `fix/care-sharing-<what>`.
 - **No new permission.** Who receives a share is `careLog: all` (elders and admins, care rule 20);
-  who may share or comment comes from the entry (rules 3 and 22).
-- **Design:** Staff App canvas, page **Care**, a new row **Sharing** (Part 1) and **Entry
-  conversation** (Part 2), each with a blue rules note matching this spec. Boards: the entry page
-  with *Share with the elders*, the share dialog, the shared state as the sharer, as an elder and as
-  anyone else (rule 11); the *Let the elders know* checkbox on the log form, *Record how it went*
-  and the report editor's queued entry; the notification row and the My profile grid row. Part 2:
-  the thread on the entry page, the timeline row's comment count, a care thread in the Conversations
-  inbox. Drawn in `design-canvas/` on the feature branch first (`/canvas-pull`, `/canvas-push`).
-
-## Implementation order
-
-Each part ships on its own; Part 2 starts after Part 1 is merged.
-
-**Part 1: share and seen**
-
-0. `design-canvas`: the Part 1 boards. Approved before staff-app starts. **Done** (PR #12): Care page,
-   row *Sharing*. The components' share tweaks default to off, so every older board shows the flag-off
-   look. Not drawn: the share email and push (their copy is rule 14).
-1. `auth-server`: template `care-log.shared` (email en/es and push copy) and its path. **Done** (PR #44).
-2. `membership-management`: the share table, routes, the outbox event and its consumer, the
-   category, the flag, the entry schema's new fields, the report-draft flag. **Done** (PR #90).
-3. `staff-app`: the share button and dialog, the checkbox in three forms, *Seen by*, the
-   notification row, the My profile row. Needs 2's API types. **Done** (PR #130).
-
-Steps 1 and 2 can run **in parallel**: this spec fixes the template name, `data` and path. Step 3
-waits for 2 to be reviewed (it regenerates the API types).
-
-**Part 2: conversations on care log entries**
-
-0. `design-canvas`: the Part 2 boards.
-1. `auth-server`: templates `care-log-conversation.new` and `.reply`.
-2. `membership-management`: the thread tables, routes, the inbox union, the event and consumer.
-3. `staff-app`: the thread on the entry page, the inbox rows, the share dialog's message.
-
-Same parallelism as Part 1.
+  who may share or comment comes from the entry (rules 2 and 20).
+- **Design:** Staff App canvas, page **Care**, rows **Sharing** (Part 1) and **Entry conversation**
+  (Part 2), mirrored in `design-canvas/`.
 
 ## Words
 
@@ -180,11 +152,15 @@ Same parallelism as Part 1.
     `smallGroups: all` at writing time (rule 6); `open`/`resolved`, any reader resolves or reopens,
     a new comment reopens (rule 10); unread per person (rule 11); *Needs my reply* when open and the
     last comment is on the other side (rule 12); `last_activity_at` as in rule 17.
-22. **The share's message.** In Part 2 the share dialog and the *Let the elders know* checkbox gain
-    an optional **message to the elders** ("What would you like them to know or answer?" / "¿Qué
-    quieres que sepan o respondan?"), ≤ 4000. With a message, it becomes the thread's first comment
-    (leaders' side unless the sharer is an elder), so the elders get *Needs my reply*. Without one,
-    the share is "for your information" and no thread starts.
+22. **The share's message.** In Part 2 the share dialog (`message`) and the *Let the elders know*
+    checkbox (`shareMessage` on create, complete and report drafts; refused with 422 `share_message`
+    if sent unchecked, and 409 `inside_care` inside a care) gain an optional **message to the
+    elders** ("What would you like them to know or answer?" / "¿Qué quieres que sepan o
+    respondan?"), ≤ 4000. With a message, it becomes the thread's first comment (leaders' side
+    unless the sharer is an elder), so the elders get *Needs my reply*; the comment event carries
+    `fromShare: true` so share recipients aren't notified twice (they already receive
+    `care-log.shared`). Without a message, the share is "for your information" and no thread
+    starts.
 
 ### Part 2: where threads show
 
@@ -234,96 +210,6 @@ Same parallelism as Part 1.
     conversations do without their emails. Both follow notifications rule 3 for the in-app and push
     channels. They use the new `*_NOTIFICATIONS_ENABLED` naming the notifications spec plans
     (*Later*); the older flags keep their names.
-
-## Contracts
-
-### auth-server
-
-- **Part 1: template `care-log.shared`** in `notificationTemplates`. `data` (strict):
-  `actorName` (1–200), `kind` (`call | message | meeting | visit | heard | note`), `occurredOn`
-  (ISO date), `reason` (`elder`, the only value). Path: `/^\/care-log\/[1-9]\d*$/`. Push copy in
-  `push-copy.ts` from the table in rule 14 (the kind labels and the short date helper are copied
-  from staff-app, as for the other kinds; change them together).
-- **Part 2: templates `care-log-conversation.new` and `care-log-conversation.reply`.** `data`:
-  `actorName`, `kind`, `occurredOn`, `reason` (`onEntry | commented | elder`, rule 25's three
-  groups; a person in several gets the first), `startedBy` (`elders | leaders`). Same path shape.
-- Everything else (envelope, idempotency, push channel, status codes) unchanged. No migration.
-
-### membership-management
-
-**Part 1**
-
-- **Migration:** `care_log_entry_shares` (`id`, `care_log_entry_id` unique FK, `shared_by_user_id`,
-  `shared_by_member_id` FK members, `created_at`, `recipients_resolved_at` null until processed) and
-  `care_log_entry_share_recipients` (`share_id` FK cascade, `user_id`, `member_id` FK members,
-  `seen_at` null, PK `(share_id, user_id)`). `report_care_drafts` gains `share_with_elders boolean
-  not null default false`.
-- **`POST /care-log/{id}/share`** (`careLog: create`) → 201 `CareLogShareSchema`. Errors: 404
-  outside the audience or deleted (care rule 57), 404 `sharing_disabled`, 403 `not_on_entry` (not
-  author or participant), 409 `already_shared`, 409 `link_member`, 422 `not_done`. Body: none in
-  Part 1; Part 2 adds `{ "message"?: string }`.
-- **`POST /care-log`** and **`POST /care-log/{id}/complete`** accept `shareWithElders: boolean`
-  (default false). True with a planned status → 422 `not_done`; with the flag off → 404
-  `sharing_disabled`. Same transaction as the save.
-- **Report care drafts:** create/update accept `shareWithElders`; true on a planned draft → 422
-  `not_done`. At submit (care rule 68) the created entry is shared by its writer in the same
-  transaction.
-- **`POST /care-log/{id}/seen`** (`careLog: view`) → 204. Sets `seen_at` for the caller if they are a
-  recipient with none yet; otherwise a no-op 204 (never reveals whether the caller is one). Also
-  sets `read_at` on the caller's `user_notifications` with `subject_key = care_log_share:{id}`.
-- **`CareLogEntrySchema`** gains (additive):
-  - `share`: `null`, or `{ sharedBy: { memberId, name }, sharedAt, recipientsPending: bool,
-    recipients: [{ memberId, name, seenAt | null }] | null }`; `recipients` is null for anyone but
-    the sharer and the recipients (rule 12), and ordered seen first (by `seenAt`), then by name.
-  - `canShare: bool` (flag on, done, not shared, caller author or participant with `careLog:
-    create` and a linked member).
-- **Event** `care_log_entry.shared`, `schema_version` 1, aggregate `care_log_entry`, payload
-  `shareId`, `careLogEntryId`, `sharedByUserId`, `occurredAt`. Written in the share's transaction
-  while the flag is on; `next_attempt_at = now()`, `expires_at = created_at + 24 h`, plus the
-  fast-path background task.
-- **Consumer:** entry gone, deleted or no longer done → `processed`, no deliveries, share left with
-  no recipients. Otherwise candidates = `with-permission careLog:all`, keep those linked to a member,
-  drop the sharer and the entry's people (rule 9), write the recipient rows and
-  `recipients_resolved_at`, then hand them to `notifications/` with category `care_log_share`,
-  template `care-log.shared`, path `/care-log/{id}`, subject key `care_log_share:{entryId}`.
-- **Preferences:** key `careLogShare` in `email`, `available`, `push`, `availablePush` (additive).
-
-**Part 2**
-
-- **Migration:** `care_log_conversations` (one per entry, unique `care_log_entry_id`; the same
-  status and `last_*` columns as `report_conversations`), `care_log_conversation_comments`,
-  `care_log_conversation_comment_revisions`, `care_log_conversation_reads` (`last_read_at`). Its
-  own tables, not `report_conversations` (which requires a report and checks access through it).
-- **Routes** (audience = the entry's, rule 19; 404 outside it):
-  - `GET /care-log/{id}/conversation` → `ConversationThreadSchema` (same shape as report threads,
-    anchor `{ "type": "careLog", "careLogEntryId": n }`), 404 `no_conversation` when none.
-  - `POST /care-log/{id}/conversation/comments` `{ body }` → 201, creating the thread if needed;
-    422 `not_done`, 409 `inside_care`, 409 `link_member`.
-  - `PATCH` / `DELETE /care-log-conversation-comments/{id}`; `POST /care-log-conversations/{id}/read`,
-    `/resolve`, `/reopen`, same bodies and answers as the report ones.
-  - `CareLogEntrySchema` gains `conversation: null | { id, status, commentCount, unread,
-    needsMyReply }` and `canComment: bool`.
-  - `POST /care-log/{id}/share` accepts `message`; with one, the comment is created in the same
-    transaction (rule 22).
-- **Inbox** (`GET /report-conversations`, `/counts`, `/read-all` and the badge, paths unchanged):
-  items gain `careLogEntry: null | { id, kind, occurredOn, people }`; `group` and `report` become
-  nullable (null exactly when `careLogEntry` is set); the anchor union gains `careLog`. Care threads
-  are included when the caller has `careLog: view`. membership-management may deploy before
-  staff-app: no care thread exists until staff-app's UI creates one.
-- **Event** `care_log_conversation.comment_added` and its consumer: recipients per rule 25, the
-  throttle per rule 26, category `care_log_conversation`, subject key `care_log_conversation:{id}`
-  (opening the thread marks those entries read, notifications rule 13).
-- **Preferences:** key `careLogConversation` (additive).
-
-### staff-app
-
-- Part 1: the page action and dialog (rule 6), the checkbox in the three forms (rule 7), the shared
-  block and *Seen by* (rule 12), calling `POST …/seen` once per page view when `share` is set, the
-  mark on the timeline row and calendar panel, the notification copy (rule 14), the My profile row
-  (rule 15). Regenerate the API types.
-- Part 2: the thread on the page (rule 24), the inbox rows and filter (rule 23), the share message
-  (rule 22), the copy (rule 27), the My profile row (rule 28). Regenerate the API types.
-- Spanish uses *tú*.
 
 ## Later (not in this spec)
 
