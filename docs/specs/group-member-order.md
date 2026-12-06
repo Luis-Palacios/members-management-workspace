@@ -4,26 +4,23 @@ Leaders want their group's people in their own order, usually by family, and fil
 that order. There are no families in the app, so a leader sets the order by hand on the group page,
 and the report form and saved reports follow it.
 
-**Status:** drafted Dec 5, 2026. Not started.
+**Status:** in progress (Dec 5, 2026). `design-canvas` (PR #14, `a3f8e00`) and `membership-management` (PR #92, `393c182`) are merged on `main`. Ready for `staff-app`.
 
 - **Depends on:** `small-group-reports.md` (rule 3, the roster), `guest-small-groups.md`,
   `small-group-leader-access.md`. All on `main`.
 - **Repo handoffs (the work, stage by stage):**
-  - `membership-management/docs/GROUP-MEMBER-ORDER-API-HANDOFF.md`
-  - `staff-app/docs/design/GROUP-MEMBER-ORDER.md`
+  - `membership-management/docs/GROUP-MEMBER-ORDER-API-HANDOFF.md` — **done** (merged on `main`, PR #92)
+  - `staff-app/docs/design/GROUP-MEMBER-ORDER.md` — **next**
 - **Branch name in every repo:** `feature/group-member-order`.
 - **No new permission.** Reordering uses `smallGroups: update`, with the usual group scope.
 - **Design:** new boards on the Staff App canvas, next to `GroupDetail`: `GroupDetail-Reorder`
-  (desktop) and `GroupDetail-Reorder-Phone-Dark-ES` (390 px). Approve them before staff-app's UI stage.
+  (desktop) and `GroupDetail-Reorder-Phone-Dark-ES` (390 px). **Done & approved** (`design-canvas` PR #14, `a3f8e00`).
 - **auth-server:** no change.
 
 ## Implementation order
 
-1. `membership-management`: the table, the ordering, the endpoint.
-2. `staff-app`: canvas boards, then the reorder mode on the group page; regenerate API types.
-
-staff-app waits for membership-management to finish and be reviewed: it needs the regenerated API
-types. The canvas boards can be drawn while step 1 runs.
+1. ~~`membership-management`: the table, the ordering, the endpoint.~~ **Done** (PR #92, `main` at `393c182`).
+2. `staff-app`: regenerate API types from `membership-management`, then implement the reorder mode on the group page (canvas boards are already approved in `design-canvas`).
 
 ## Rules (decided, don't reopen)
 
@@ -101,12 +98,12 @@ types. The canvas boards can be drawn while step 1 runs.
 
 ### staff-app
 
-- Regenerate API types after membership-management's stage.
+- Regenerate API types from `membership-management` (`main` >= `393c182`: adds `PUT /small-groups/{small_group_id}/roster-order`, `SmallGroupRosterOrderSchema`, `RosterPersonRefSchema`).
+- `SmallGroupDetailSchema.members` already carries both `member` and `guest` rows in the unified custom order from the API (`GET /small-groups/{id}` and `PUT /small-groups/{id}/roster-order`).
 - `groups/[id]` page: `group-members-card.tsx` (`sortMembers`) and `group-guests-card.tsx` sort by
   role and name on the client today; both keep the API's order instead.
 - The *Order* button shows only with `smallGroups: update` and an open group;
-  reorder mode per rules 10–12. A drag-and-drop library is new to the app (dnd-kit is the expected
-  choice; the handoff confirms).
+  reorder mode per rules 10–12 (matching the approved `design-canvas` boards `GroupDetail-Reorder` and `GroupDetail-Reorder-Phone-Dark-ES`). A drag-and-drop library is new to the app (dnd-kit is the expected choice; the handoff confirms).
 - On `roster_changed`: leave reorder mode, refresh the group, show the message (rule 12).
 - Report form and report view need no change: they already render the API's order.
 
