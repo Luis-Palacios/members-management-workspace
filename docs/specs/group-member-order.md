@@ -32,6 +32,10 @@ and the report form and saved reports follow it.
 
 7. **The group page, the report form (new reports and drafts) and the saved report view.** Every
    other list (insights, dashboards, prayer and follow-up, member pages) keeps its own order.
+   **A guest group's report form is one list too** (follow-up, Dec 7, 2026): guests and members
+   together in the group's order, a *Guest* / *Invitado* tag on each guest, *Someone new came*
+   below the list. It replaces the *Guests* and *Leaders and members* blocks, which split families.
+   The group page keeps its two cards (rule 10).
 8. **Past reports show in the current order,** not the order when they were filed. Nothing is
    copied onto reports. People in a past report who have since left have no position and go after
    the rest (rule 3).
@@ -43,9 +47,10 @@ and the report form and saved reports follow it.
 10. **A reorder mode on the group page.** *Order* / *Ordenar* opens it; each row gets a drag handle
     and up/down buttons (keyboard and small phones). *Done* / *Listo* saves the whole order in one
     request; *Cancel* / *Cancelar* drops the changes. No save per drag. The button is on the
-    members card. A guest group shows guests and members in two cards; its reorder mode lists
-    everyone in one list in the members card's place, and out of it each card shows its own people
-    in the group's order.
+    members card. A guest group shows guests and members in two cards, **and both cards have the
+    *Order* button** (follow-up, Dec 7, 2026: the guests card comes first and the button was easy to
+    miss); either one opens the same reorder mode, which lists everyone in one list in the members
+    card's place. Out of it each card shows its own people in the group's order.
 11. **The save sends the full list.** If someone joined or left in the meantime, the save is refused
     and the page reloads the roster with a message; the leader reorders again.
 
