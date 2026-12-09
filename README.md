@@ -60,6 +60,7 @@ is the one place its status is kept, so it isn't repeated here.
 | [Insights](docs/specs/insights.md) | People to check on, and leader activity |
 | [Sharing care with the elders](docs/specs/care-sharing.md) | Share a care log entry with the elders, *Seen by*, conversations on entries |
 | [Group member order](docs/specs/group-member-order.md) | Leaders set their group's order; reports follow it |
+| [Prayer requests](docs/specs/prayer-requests.md) | Prayer requests as records: from reports or on their own, status, answers, the Prayer page |
 
 New specs start with `/new-spec`. Claude Code's `/build-spec` builds one from this workspace, with
 a subagent per repo that writes its own handoff, an Opus `spec-reviewer` checks each one, and UI

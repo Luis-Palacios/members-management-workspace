@@ -153,7 +153,8 @@ threads are left out of those lists rather than shown half-done.
 ### Not in v1
 
 18. Marking a request or follow-up as handled, date ranges or "last 4 weeks", printing, exporting,
-    and editing the texts from this page.
+    and editing the texts from this page. *(December 9, 2026)* Following prayer requests and their
+    answers is `prayer-requests.md`; this page gains a status pill per prayer item (its rule 21).
 
 ## Contracts
 

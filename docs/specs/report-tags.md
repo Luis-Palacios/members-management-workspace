@@ -142,6 +142,8 @@ timeline endpoints, then the tabs) has no ordering constraint beyond the endpoin
 
 25. Marking a prayer request as answered, item-level conversations, LLM tag suggestions and
     summaries, notifications to tagged people or their leaders, merging duplicate people.
+    *(December 9, 2026)* Answered prayer requests: `prayer-requests.md` (prayer items link to a
+    request through `prayer_request_id`).
 
 ## Contracts
 
