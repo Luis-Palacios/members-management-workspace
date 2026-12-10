@@ -8,39 +8,21 @@ request can also be added with no report. The next report's form lists the group
 to update. A new **Prayer** page shows what we're praying for and, under *Answered*, what God has
 done.
 
-**Status:** drafted December 9, 2026. Not started.
+**Status:** done (Dec 9, 2026), merged: `auth-server` PR #46 (`f7d0f64`), `membership-management` PR #93 (`a974195`), `design-canvas` PR #15 (`a0f1a34`), `staff-app` PR #135 (`e21130a`). The details live in code and in the repo handoffs below; this file keeps the decisions.
 
 - **Depends on:** `small-group-reports.md` (reports rule N; scope, church week), `report-tags.md`
   (*tags rule N*: items, segments, tags, the person timeline), `report-autosave.md` (Draft /
   Submitted), `prayer-follow-up.md` (the weekly page, WhatsApp copy rules 12–13),
   `care.md` (visibility and *Others* patterns this reuses), `roles-and-permissions.md`. All on `main`.
-- **Repo handoffs (the work, stage by stage):**
+- **Repo handoffs (routes, shapes, errors and the work, stage by stage):**
   - `auth-server/docs/PRAYER-REQUESTS-HANDOFF.md`
   - `membership-management/docs/PRAYER-REQUESTS-API-HANDOFF.md`
   - `staff-app/docs/design/PRAYER-REQUESTS.md`
-- **Branch name in every repo:** `feature/prayer-requests`.
 - **New permission:** `prayerRequest` (rule 28).
-- **Design:** Staff App canvas (https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1), new page
-  **"Prayer requests"**, to be drawn before staff-app starts: the Prayer page (each tab, phone and
-  desktop, light and dark), a request's page, the add form, *Mark as answered*, the report form's
-  *Still praying for* list, the item status pill on Report detail and Prayer & follow-up, the
-  timeline rows, and the new praying-hands `PrayerIcon` on the `Sidebar` board. Each with a blue
-  rules note matching this spec.
+- **Design:** Staff App canvas (https://claude.ai/artifact/PLs9gdHVcigkRSAWJrsKs1), page
+  **"Prayer requests"** (`#page-prayer`), and `PrayerIcon` on the `Sidebar` board.
 
-## Implementation order
-
-1. `auth-server`: the `prayerRequest` resource and the roles (rule 28). Small.
-2. `membership-management`: tables, the request routes, items linked to requests, syncing on
-   submit / edit / delete, the timeline kind, the 8-week backfill.
-3. `design-canvas`: the "Prayer requests" page (above).
-4. `staff-app`: nav and `PrayerIcon`, the Prayer page, a request's page and forms, the report form's
-   *Still praying for*, the pills on Report detail and Prayer & follow-up, the timeline rows, and
-   WhatsApp copy.
-
-**Parallel:** 1, 2 and 3 can run at the same time, because this spec fixes the permission names
-and the API shapes. 4 waits for 2 (it regenerates the API types from the real routes) and 3.
-
-**Deploy order:** membership-management and staff-app go out **together**. An older staff-app
+**Deploy order:** auth-server first (or with the rest). membership-management and staff-app go out **together**. An older staff-app
 doesn't send `prayerRequestId` on items. Rule 9's text match keeps that from making duplicates,
 but the report form's list and the pills need the new staff-app. The backfill (rule 11) runs in
 the migration, on the deploy.
@@ -171,8 +153,9 @@ the migration, on the deploy.
 
 22. **Nav:** a top-level **Prayer** / *Oración* item (`/prayer`) for anyone with
     `prayerRequest: view`, placed after Care. Its icon is a new **praying-hands** `PrayerIcon`
-    (heroicons has none; drawn like `CareIcon` in `components/icons.tsx`, outline at the nav's
-    stroke). Prayer & follow-up keeps its place and label under Dashboard.
+    (heroicons has none; `components/icons.tsx`). It's **solid**, with the fingers cut out and a small
+    gap between the palms: an outline version didn't read as hands at nav size. Prayer & follow-up
+    keeps its place and label under Dashboard.
 23. **Tabs** with counts: **Praying** (default) · **Answered** · **Needs an update** · **All**.
     *Needs an update* lists only the requests the viewer can change (rule 20).
 24. **Filters:** group (each group in scope, plus *No group*), *Mine* (I'm the author or lead its
@@ -231,128 +214,11 @@ the migration, on the deploy.
     state, care prayer summaries on the Prayer page (care rule 45), a yearly *Answered in 2026*
     view, WhatsApp copy for praying requests, printing and export, and LLM suggestions.
 
-## Contracts
-
-### auth-server
-
-- `prayerRequest` resource and the roles of rule 28. No routes, no templates, no migration.
-- Its permission tests list the new resource per role, as for `care`.
-
-### membership-management
-
-**Migration** (one; data backfill in a second revision on the same deploy):
-
-- `prayer_requests`: `id`, `small_group_id` (FK, null = church), `requested_on` (date), `text`,
-  `others` (≤ 200, null), `visibility` (`group` | `private` | `allLeaders`, check: `group` needs
-  `small_group_id`), `status` (`praying` | `answered` | `closed`), `answer_kind` (`asAsked` |
-  `differently`, null unless answered), `answer` (text, null unless answered), `answered_on`
-  (date, null unless answered), `closed_note` (null), `source_report_id` (FK `small_group_reports`
-  ON DELETE SET NULL, null), `unlinked_from_report` (bool), `author_user_id` (string, no FK),
-  `author_member_id` (FK), `last_activity_at`, `created_at`, `updated_at`. Indexes on
-  `(small_group_id, status)`, `(status, last_activity_at)`.
-- `prayer_request_people`: `(prayer_request_id, member_id | guest_id)`, the same shape as
-  `small_group_report_item_people` (one person per row, unique per request).
-- `prayer_request_updates`: `id`, `prayer_request_id` (FK CASCADE), `kind` (`note` | `prayed` |
-  `created` | `statusChanged` | `visibilityChanged` | `unlinked`), `text` (null unless `note` or a
-  status note), `data` (JSONB for events: e.g. `{ "status": "answered" }`, `{ "reportId": 431,
-  "meetingDate": "2026-12-03" }`), `author_member_id`, `created_at`, `edited_at`. `prayed` is
-  unique per `(prayer_request_id, data->>'reportId')`.
-- `small_group_report_items.prayer_request_id`: FK `prayer_requests` ON DELETE SET NULL, null. On
-  `prayer` items it's the request created from it, and on `praise` items the request it answers
-  (rule 10). Always null on `followUp`.
-
-**Report shapes** (additive):
-
-- `ReportItemSchema` gains `prayerRequest: { id, status, answerKind } | null`. The request comes
-  through only if the viewer can see it (rule 21). Otherwise it's null, but `prayerRequestId` is
-  still echoed (below) so a save keeps the link.
-- `ReportItemSchema` gains `prayerRequestId: int | null`: the raw link, there to be sent back.
-  It's returned only to callers who can edit the report.
-- `ReportItemInputSchema` gains `prayerRequestId: int | null` (optional). Rules 9 and 10 validate
-  it.
-- The shared endpoint (`GET /small-group-reports/shared`) and the person timeline carry the same
-  `prayerRequest` on their prayer items.
-
-**Routes** (`CamelModel`, scope and rule 19 on every one):
-
-| Route | Purpose |
-| --- | --- |
-| `GET /prayer-requests?tab=&groupId=&noGroup=&mine=&q=&from=&to=&cursor=` | The list (rules 23–25), cursor-paged (25) |
-| `GET /prayer-requests/counts?groupId=&noGroup=&mine=&q=` | Counts per tab |
-| `POST /prayer-requests` | Add one without a report (`create`) |
-| `GET /prayer-requests/{id}` | The request, its source report (if the viewer can open it), and its stream |
-| `PATCH /prayer-requests/{id}` | Text/tags (only with no linked report), Others, visibility, `requestedOn` |
-| `DELETE /prayer-requests/{id}` | Only with no report (rule 20) |
-| `POST /prayer-requests/{id}/status` | `{ "status": "answered", "answerKind": "asAsked", "answer": "…", "answeredOn": "2026-12-08" }`, `{ "status": "closed", "note": "…" }` or `{ "status": "praying", "note": "…" }` |
-| `POST /prayer-requests/{id}/prayed` | `{ "reportId": 431 }`: *Still praying* (rule 16); idempotent per report |
-| `POST /prayer-requests/{id}/updates` | `{ "text": "…" }` |
-| `PATCH` / `DELETE /prayer-request-updates/{id}` | Own `note` updates only |
-| `GET /small-groups/{id}/prayer-requests/open?reportId=` | The report form's list (rule 16): `praying`, visible, newest first, without this report's own |
-
-```jsonc
-// POST /prayer-requests
-{
-  "smallGroupId": 2,                 // or null for the church
-  "requestedOn": "2026-12-09",
-  "segments": [ { "type": "text", "text": "For " }, { "type": "person", "person": { "type": "member", "id": 198 } }, { "type": "text", "text": "'s surgery" } ],
-  "others": null,
-  "visibility": "group"
-}
-
-// A list row and the head of GET /prayer-requests/{id}
-{
-  "id": 57,
-  "smallGroup": { "id": 2, "name": "Mujeres de Fe" },   // null for the church
-  "requestedOn": "2026-10-13",
-  "segments": [ /* SegmentSchema, as report items */ ],
-  "others": null,
-  "visibility": "group",
-  "status": "answered",
-  "answerKind": "asAsked",
-  "answer": "The biopsy came back clear.",
-  "answeredOn": "2026-12-08",
-  "lastActivityAt": "2026-12-08T19:02:00Z",
-  "needsUpdate": false,
-  "source": { "reportId": 431, "meetingDate": "2026-10-13" },   // null with no report; also null when the viewer can't open it
-  "unlinkedFromReport": false,
-  "author": { "memberId": 198, "name": "Elena Morales" },
-  "canChange": true,
-  "canDelete": false
-}
-```
-
-The list returns `{ "items": [...], "nextCursor": "…" | null }`. The page's stream is
-`"stream": [ { "id", "kind", "text", "data", "author", "createdAt", "editedAt", "canEdit" } ]`.
-
-**Timeline:** kind `prayerRequest` with `{ "event": "requested" | "answered", "prayerRequest": {…row} }`.
-
-**Errors** the staff app tells apart (status + a phrase from `detail`): 422 `prayer_request`
-(rule 9/10 link), 422 `answer` (answered without kind or text), 422 `answered_on` (future or
-before `requested_on`), 422 `visibility` (`group` with no group), 422 `tag` and 422 `items` as
-report tags, 409 `linked member`, 409 `report` (PATCH text on a request that is still linked),
-404 for anything outside rule 19.
-
-### staff-app
-
-- **Routes:** `/prayer` (`?tab=praying|answered|needsUpdate|all&group=&mine=&q=&range=&from=&to=`),
-  `/prayer/new`, `/prayer/{id}`. `/prayer*` needs `prayerRequest: view`, else redirect to `/`.
-- **Nav:** the Prayer item and `PrayerIcon` (rule 22), its key `prayer`.
-- **Report form:** sends `prayerRequestId` back on every prayer and praise item it read; the
-  *Still praying for* list (rule 16), and the praise item it adds after *Answered*.
-- **Report detail, Prayer & follow-up, Timeline:** the status pill and link (rules 21, 28).
-- **Types and client:** regenerate from membership-management's OpenAPI; `prayerRequest` in
-  `lib/auth/permissions.ts`.
-- **Copy** (en / es): *Prayer* / *Oración*; *Add a prayer request* / *Agregar petición de
-  oración*; *Still praying for* / *Seguimos orando por*; *Still praying* / *Seguimos orando*;
-  *Mark as answered* / *Marcar como contestada*; *How did God answer?* / *¿Cómo respondió Dios?*;
-  *No longer needed* / *Ya no se necesita*; *Pray again* / *Volver a orar*; *Needs an update* /
-  *Necesita actualización*; *Edit in the report* / *Editar en el reporte*; *From a report item that
-  was removed* / *De un punto de un reporte que se quitó*; empty *Answered*: *Answered prayers will
-  show here, a record of God's faithfulness.* / *Aquí aparecerán las oraciones contestadas, un
-  registro de la fidelidad de Dios.*
-
 ## Later (not in this spec)
 
 - Everything in rule 29, especially the **yearly *Answered* view** for a year-end testimony time,
   and a **personal prayer diary** once members get features of their own.
 - Prayer summaries from cares on the Prayer page (care rule 45).
+- **Open questions from the build, not decided:** while a group is picked, the person timeline's
+  group filter hides church requests (the API filters by group); and the `@` people search on the
+  request form checks `smallGroupReports`, so a user with only prayer permissions gets no results.
