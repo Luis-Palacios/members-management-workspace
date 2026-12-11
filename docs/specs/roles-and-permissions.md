@@ -23,7 +23,8 @@ membership-management check **permissions**, never role names. Replaces roadmap 
 
 Edit `statements.ts` only. Adding a **resource or action** also means: the typed unions in
 staff-app `lib/auth/permissions.ts`, the checks that use it, and the route table in
-membership-management's `ARCHITECTURE.md`. Adding a **role** also means its name in staff-app
+membership-management's `ARCHITECTURE.md`; removing one touches the same places
+(`membershipApplications` went this way, `remove-legacy-db.md`). Adding a **role** also means its name in staff-app
 `lib/auth/roles.ts` (labels and assigning only).
 
 ## Rules (decided, don't reopen)
@@ -57,8 +58,8 @@ membership-management's `ARCHITECTURE.md`. Adding a **role** also means its name
    | `user` | Nothing: a greeting dashboard and My profile. Baseline for regular members later |
    | `pending` | Nothing; blocked at `/needs-role` |
 
-   App statements: `members` (all, view, search, create, update, link), `membershipApplications`
-   (view, approve, reject), `smallGroups` (all, view, create, update, close, setLeader,
+   App statements: `members` (all, view, search, create, update, link), `smallGroups` (all, view,
+   create, update, close, setLeader,
    manageMembers), `smallGroupReports` (view, create, update, delete, viewObservations),
    `invites` (create, cancel). A dashboard is not a permission: each section shows when its data's
    permission is there.
