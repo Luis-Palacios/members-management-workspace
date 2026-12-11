@@ -13,9 +13,11 @@ container no longer needs Microsoft's ODBC driver.
 - `management-infra` PR #34 (`4fd6abe`)
 - `design-canvas` PR #16 (`fd2858d`)
 
-**Not deployed yet:** follow the runbook "Next: deploy remove-legacy-db" in
-`management-infra/DEPLOYMENT-ROADMAP.md`. The details live in code and in the repo handoffs below;
-this file keeps the decisions.
+**Deployed** (Dec 10, 2026): staff-app `ekklesiaio-staff-app:32`, membership-management
+`ekklesiaio-membership-management:27`, auth-server `ekklesiaio-auth-server:16`, then the
+management-infra cleanup (all steps of the runbook "Next: deploy remove-legacy-db" in
+`management-infra/DEPLOYMENT-ROADMAP.md`, which records the deploy). The details live in code and
+in the repo handoffs below; this file keeps the decisions.
 
 - **Repo handoffs:**
   - `staff-app/docs/design/REMOVE-LEGACY-DB.md` (includes the browser checks)
@@ -35,9 +37,10 @@ this file keeps the decisions.
    - delete the `ASSIMILATION_DATABASE_URL` SSM parameter;
    - revoke `membership-sg`'s 1433 egress.
 
-The membership-management task definition must ship with an image built from `e81fb83` or later.
-Older images crash without `ASSIMILATION_DATABASE_URL`. A token that still carries
-`membershipApplications` is harmless.
+Images of membership-management older than `e81fb83` need `ASSIMILATION_DATABASE_URL`, which is
+gone from SSM, the execution role and `membership-sg`'s egress, so they no longer start: never roll
+back to one (revision `:26` or earlier). A token that still carries `membershipApplications` is
+harmless.
 
 ## Rules (decided, don't reopen)
 
