@@ -10,8 +10,8 @@ services below it are separate repos (see `README.md`):
 
 - `staff-app/`: Next.js 16 staff app, the only front-end. Browser talks only to staff-app.
   Server actions call the two APIs below server-to-server.
-- `membership-management/`: FastAPI. Members, small groups, applications. Own Postgres DB
-  (`members`) plus a read-only legacy SQL Server DB (`assimilation`).
+- `membership-management/`: FastAPI. Members, small groups, reports, care, prayer. Own Postgres DB
+  (`members`); the legacy SQL Server DB was dropped (`docs/specs/remove-legacy-db.md`).
 - `auth-server/`: Node + better-auth (Hono, Drizzle, Postgres). Users, sessions, roles, invites.
   Own DB, separate from membership-management's.
 - `design-canvas/`: git mirror of the design canvas below (boards as `.dc.html`, `canvas.json`).
