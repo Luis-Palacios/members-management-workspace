@@ -5,6 +5,7 @@ shows the account and lets you link or unlink the member. Built on better-auth's
 (`/admin/set-role`, `/admin/ban-user`, `/admin/unban-user`), which auth-server already installs.
 
 **Status:** implemented and merged (Oct 20, 2026): auth-server PR #28, staff-app PR #75.
+`multi-tenancy.md` (rules 13–15) makes roles per church and banning platform-only.
 
 - **Repo handoffs (the work, stage by stage):**
   - `auth-server/docs/USER-ADMIN-ACTIONS-HANDOFF.md`

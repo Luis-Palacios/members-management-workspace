@@ -91,6 +91,9 @@ membership-management's `ARCHITECTURE.md`. Adding a **role** also means its name
 
 ## Multi-tenant later
 
+Now specified in `multi-tenancy.md` (roles per church, `church` claim, `permissionsFor(roles,
+products)`); this section is the original idea.
+
 Every tenant has the same roles, so `statements.ts` doesn't change. A user's role becomes per
 tenant (likely better-auth's `organization` plugin); only `permissionsFor`'s input changes (the
 active tenant's role), plus a `tenant` claim in the JWT. Checks in the other two repos stay the

@@ -2,7 +2,8 @@
 
 **Status: implemented and merged** in all three repos (Oct 15, 2026): auth-server PR #22,
 membership-management PR #30, staff-app PR #59. This file keeps the decisions; the work and its
-history live in the handoffs and in the code.
+history live in the handoffs and in the code. `multi-tenancy.md` (rules 8 and 16) makes the link
+per church and moves invitations to better-auth organizations.
 
 Lets an admin or elder connect a **member** (membership-management) to a **user account**
 (auth-server), invite a member to sign in, and undo the connection. The link is how the system
