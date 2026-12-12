@@ -12,10 +12,12 @@ is a set of permissions a church turns on.
 - `auth-server` PR #48 (`e45809b`)
 - `membership-management` PR #95 (`40a64c1`)
 - `staff-app` PR #137 (`cb4a85c`)
-- `management-infra` PR #35: **open, merges at the deploy window** (the runbook below).
+- `management-infra` PR #35 (`d00a3ad`): church settings out of config, the deploy runbook and its record
 
-**Not deployed yet.** The details live in code and in the repo handoffs; this file keeps the
-decisions.
+**Deployed** (Dec 11, 2026): auth-server `ekklesiaio-auth-server:18`, membership-management
+`ekklesiaio-membership-management:28`, staff-app `ekklesiaio-staff-app:33` (steps 1–8 of the runbook
+"Next: deploy multi-tenancy" in `management-infra/DEPLOYMENT-ROADMAP.md`, which records the deploy).
+The details live in code and in the repo handoffs; this file keeps the decisions.
 
 - **Repo handoffs:**
   - `auth-server/docs/MULTI-TENANCY-HANDOFF.md`
@@ -146,23 +148,19 @@ decisions.
   `?church=`), `PUT /internal/churches/{id}`, `accepted-invite` `churchId`.
 - **`GET /me`:** `{ user_id, roles, member, leads, church: { id, timezone }, features }`.
 
-## Deploy
+## Deploy (done Dec 11, 2026)
 
-One window, in this order (the runbook is in `management-infra/DEPLOYMENT-ROADMAP.md`, PR #35):
+One window: RDS snapshot (`ekklesiaio-prod-pre-multi-tenancy-2026-12-11`), membership-management
+scaled to 0, auth-server migrate and data migration (16 members into `petra-managua`; no open
+better-invite invitations), auth-server, membership-management migrate (as the owner) and service (as
+`members_app`), staff-app, then management-infra #35 merged. The runbook and what the window taught
+(register a revision before a one-off task on it; set a stopped service's revision and its count in
+separate calls) are in `management-infra/DEPLOYMENT-ROADMAP.md`.
 
-1. Take an RDS snapshot. **Scale membership-management to 0** (the old service can't run on the new
-   schema).
-2. auth-server migrate task.
-3. auth-server data migration: `--dry-run` first, then with `--platform-admin <email>`. Note the
-   open `better-invite` invitations it prints.
-4. auth-server service.
-5. membership-management migrate task (as the owner).
-6. membership-management service (connects as `members_app`, so RLS is on with no secret change).
-7. staff-app.
-8. Merge management-infra #35; resend the old invitations from the Users page.
-
-Invitations are unavailable between steps 2 and 7. Tokens minted before the window have no `church`
-claim and get 403 until staff-app mints new ones (one request).
+**Never roll back** to auth-server `:16` or older, membership-management `:27` or older, or
+staff-app `:32` or older: they don't know churches, and an old membership-management sees no rows
+under RLS and fails every insert. Fix forward, or restore the snapshot above (losing everything
+written since).
 
 ## Onboarding (after the deploy, not code)
 
