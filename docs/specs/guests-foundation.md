@@ -103,9 +103,10 @@ groups keep working identically on top of the new service boundary, ready for As
    group period immediately. The outbox event that arrives afterward is idempotent (`updated_at`
    guard / upsert).
 9. **Deactivation closes open guest group periods.** When `guests-api` deactivates a guest, it
-   publishes `guest.deactivated`. `members-api`'s consumer updates the projection to `inactive` and
+   publishes `guest.deactivated`. `members-api`'s consumer updates the projection to `inactive`,
    ends any active `small_group_members` row for that guest with `left_at = church_today()` and
-   `left_reason = 'guest_inactive'` (preserving `inactive-guests.md` rule 5).
+   `left_reason = 'guest_inactive'` (preserving `inactive-guests.md` rule 5), and deletes the
+   guest's `small_group_roster_positions` row for that group so no dangling position remains.
 10. **No automated emails or push notifications in Foundation** (nor in Assimilation v1).
 
 ### Products, roles & permissions
@@ -159,9 +160,11 @@ groups keep working identically on top of the new service boundary, ready for As
       `public/sw.js` stay owned by `apps/members` at scope `/`).
     - In production, the existing ALB routes `/guests` and `/guests/*` to `web-guests` and
       everything else to `web-members`.
-    - Locally (no ALB), `apps/members/proxy.ts` forwards `/guests` and `/guests/*` to
-      `process.env.GUESTS_APP_URL` at runtime when set (same pattern as `/api/auth/*`, never baked
-      into `next.config.mjs` `rewrites()`).
+    - Locally (no ALB), `apps/members/proxy.ts` adds `"/guests"` and `"/guests/:path*"` to
+      `config.matcher` (matching `"/api/auth/:path+"`, because the existing `.*\..*` exclusion
+      would otherwise skip `/guests/_next/static/*` assets) and forwards them to
+      `process.env.GUESTS_APP_URL` at runtime **before** any session-cookie redirect check (same
+      pattern as `/api/auth/*`, never baked into `next.config.mjs` `rewrites()`).
     - Cross-zone links (between `/` and `/guests/*`) use plain `<a>` tags (full page load), never
       Next.js `<Link>`.
 16. **Product switcher.**
@@ -175,11 +178,32 @@ groups keep working identically on top of the new service boundary, ready for As
     - Switching product navigates to `/` (Members) or `/guests` (Guests) via full page load and
       records the last-used product in a cookie (`ekk_product=members|guests`, SameSite=Lax, path=/)
       so sign-in and `/` can land on the user's last product when they have access to both.
-17. **Guest detail & timeline across services.** `apps/guests`'s `/guests/[id]` and
-    `/guests/[id]/timeline` read the guest profile and status history from `guests-api`, and (when
-    the active church has `'members'`) fetch group history and small-group/care timeline entries
-    from `members-api` server-to-server, merging status entries and report/care entries by date
-    (same rules as `inactive-guests.md` rules 12–15).
+17. **Cross-service views in `apps/guests`:**
+    - **`/guests` list:** reads the paged guest list and status counts from `guests-api`, and (when
+      the active church has `'members'`) calls `members-api`'s batch `POST /guests/members-context`
+      for the current page's guest IDs to populate `currentGroup`, `lastGroup`, `lastAttendedDate`,
+      and `missedStreak`. When `'members'` is not enabled, those group columns are omitted.
+    - **`/guests/new` with `smallGroupId`:** when a guest group is selected, `apps/guests` submits
+      through `members-api`'s `POST /small-groups/{smallGroupId}/guests` (`{ newGuest: { ... } }`,
+      which writes through to `guests-api`); when no group is selected, it calls `guests-api`
+      `POST /guests` directly.
+    - **`/guests/[id]` & `/guests/[id]/timeline`:** read the guest profile and status history from
+      `guests-api`, and (when the active church has `'members'`) fetch group history, recent
+      attendance, `invitedByMember` display name (for `invited_by_member_id`), and small-group/care
+      timeline entries from `members-api` server-to-server, merging status entries and report/care
+      entries by date (same rules as `inactive-guests.md` rules 12–15).
+18. **Scoped guest access (`smallGroupLeader` / `deacon`).** `guests-api` does not own
+    `small_groups`, so callers without `guests:all` cannot be trusted on `guests:view`/`update`
+    alone:
+    - `GET /guests`, `GET /guests/search`, `POST /guests`, and `POST /guests/:id/deactivate` on
+      `guests-api` require `guests:all`. (Guest-group pickers keep using `members-api`
+      `GET /guests/search`, which enforces `scope.can_search` locally.)
+    - `GET /guests/:id`, `PATCH /guests/:id`, `GET /guests/:id/status-entries`, and
+      `POST /guests/:id/reactivate` on `guests-api` allow callers with `guests:all` directly;
+      callers **without** `guests:all` are checked against `members-api`
+      `GET /internal/guests/{id}/access?userId={sub}` (active in an open guest group led/co-led by
+      the caller's linked member). Out of scope — or if `MEMBERS_API_URL` is unset — returns `404`
+      (matching `guest-small-groups.md` rule 17; fail closed).
 
 ## User-facing copy (en / es)
 
@@ -208,7 +232,9 @@ groups keep working identically on top of the new service boundary, ready for As
 - **CLI (`src/scripts/cli.ts`):**
   - Add `set-church-products --church <id-or-slug> --products members,guests` (validates against
     known products, updates `organization.products`).
-  - `create-church` accepts optional `--products` (default `members`).
+  - `create-church` accepts optional `--products` (default `members`) and also syncs the church's
+    timezone to `guests-api` via `PUT {GUESTS_API_URL}/internal/churches/:id` (`{ timezone }`,
+    `X-Internal-Token`), matching the existing `members-api` `PUT /internal/churches/{id}` sync.
 - **No DB migration:** `organization.products` (`text[] NOT NULL DEFAULT ['members']`) already
   exists.
 
@@ -220,9 +246,16 @@ groups keep working identically on top of the new service boundary, ready for As
   - Env vars: `GUESTS_DATABASE_URL` (`guests_app`), `GUESTS_MIGRATION_DATABASE_URL`
     (`guests_owner`), `AUTH_SERVER_URL`, `JWT_ISSUER`, `JWT_AUDIENCE`, `MEMBERS_API_URL`,
     `INTERNAL_API_TOKEN`, `PORT=8001`.
-  - Health: `GET /health` → `200 { "status": "ok" }` (checks DB connectivity).
+  - Health: `GET /health/live` → `200 { "status": "ok" }` (shallow, no DB check — used by
+    Compose/ECS so transient DB blips don't restart tasks) and `GET /health/ready` → `200` (checks
+    DB connectivity).
 - **Schema (`guests` DB):**
   ```sql
+  churches ( -- NO RLS (synced from auth-server create-church, matching members-api)
+    id       TEXT PRIMARY KEY,
+    timezone TEXT NOT NULL
+  );
+
   guests (
     id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     church_id            TEXT NOT NULL,
@@ -278,30 +311,41 @@ groups keep working identically on top of the new service boundary, ready for As
 - **Auth & RLS guard:**
   - Verifies `Authorization: Bearer <JWT>` against `${AUTH_SERVER_URL}/api/auth/.well-known/jwks.json`
     (`EdDSA`, `iss`, `aud`). Missing `church` claim → `403 { "code": "no_active_church" }`.
+  - Loads the church's row from `churches` (for `church_today()` using its IANA `timezone`); a
+    missing row returns `409 { "code": "church_not_set_up" }` (matching `multi-tenancy.md` rule 26).
   - Every request opens a DB transaction with `SELECT set_config('app.church_id', $1, true)` (via
     `guests_app`).
 - **Public HTTP routes (camelCase JSON, matching existing `web` expectations):**
   - `GET /guests?status=active|inactive|all&q=&page=&pageSize=` (`guests:view` + `guests:all`) →
     `{ items, total, counts: { active, inactive, all } }`.
-  - `GET /guests/search?q=` (`guests:search`) → top 10 `{ id, name, phoneLast4, status, inactiveSince }`.
-  - `GET /guests/:id` (`guests:view`) → guest detail + `statusHistory` (reason/note/history `null`
-    unless caller has `guests:deactivate`).
-  - `POST /guests` (`guests:create` + `guests:all`) → creates guest, writes `guest.created` to
-    outbox, returns `201` guest.
-  - `PATCH /guests/:id` (`guests:update`) → updates fields, writes `guest.updated` to outbox.
-  - `POST /guests/:id/deactivate` (`guests:deactivate`) → `{ reason, effectiveDate, note? }`; `409
-    already_inactive`, `422` on future `effectiveDate`; writes `guest.deactivated` to outbox.
-  - `POST /guests/:id/reactivate` (`guests:reactivate`) → `{ note? }`; `409 already_active`; writes
+  - `GET /guests/search?q=` (`guests:search` + `guests:all`) → top 10
+    `{ id, name, phoneLast4, status, inactiveSince }`.
+  - `GET /guests/:id` (`guests:view`; scope-checked per rule 18 when `guests:all` is absent) →
+    guest detail + `statusHistory` (reason/note/history `null` unless caller has
+    `guests:deactivate`).
+  - `POST /guests` (`guests:create` + `guests:all`) → creates guest (defaults `firstVisitDate` to
+    `church_today()` if omitted), writes `guest.created` to outbox, returns `201` guest.
+  - `PATCH /guests/:id` (`guests:update`; scope-checked per rule 18 when `guests:all` is absent) →
+    updates fields, writes `guest.updated` to outbox.
+  - `POST /guests/:id/deactivate` (`guests:deactivate` + `guests:all`) →
+    `{ reason, effectiveDate, note? }`; `409 already_inactive`, `422` if `effectiveDate >
+    church_today()`; writes `guest.deactivated` to outbox.
+  - `POST /guests/:id/reactivate` (`guests:reactivate`; scope-checked per rule 18 when `guests:all`
+    is absent) → `{ note? }`; sets `effective_date = church_today()`; `409 already_active`; writes
     `guest.reactivated` to outbox.
-  - `GET /guests/:id/status-entries` (`guests:view`) → typed timeline entries (`kind: "status"`) for
-    `apps/guests` to merge with `members-api`'s group/care timeline.
-- **Internal routes (`X-Internal-Token` + `X-Church-Id` header):**
-  - `POST /internal/guests` — write-through create from `members-api` (when a guest-group leader
-    creates a guest in a group/report). Returns `201 { id, churchId, name, status, phoneLast4, updatedAt }`
-    and writes `guest.created` outbox event.
-  - `POST /internal/guests/:id/reactivate` — write-through reactivate from `members-api` (when a
-    leader does reactivate-and-add). Takes `{ note?, changedByUserId }`, returns updated projection
-    fields (`409 already_active`, `404` if not found in church), and writes `guest.reactivated`.
+  - `GET /guests/:id/status-entries` (`guests:view`; scope-checked per rule 18 when `guests:all` is
+    absent) → typed timeline entries (`kind: "status"`) for `apps/guests` to merge with
+    `members-api`'s group/care timeline.
+- **Internal routes (`X-Internal-Token`):**
+  - `PUT /internal/churches/:id` — `{ timezone }` (no `X-Church-Id` header); upserts `churches` row
+    for `create-church` CLI.
+  - `POST /internal/guests` (requires `X-Church-Id`) — write-through create from `members-api`
+    (when a guest-group leader creates a guest in a group/report). Returns `201 { id, churchId,
+    name, status, phoneLast4, updatedAt }` and writes `guest.created` outbox event.
+  - `POST /internal/guests/:id/reactivate` (requires `X-Church-Id`) — write-through reactivate from
+    `members-api` (when a leader does reactivate-and-add). Takes `{ note?, changedByUserId }`,
+    returns updated projection fields (`409 already_active`, `404` if not found in church), and
+    writes `guest.reactivated`.
 - **Outbox event envelope (`POST {MEMBERS_API_URL}/internal/guest-events`):**
   ```jsonc
   {
@@ -332,16 +376,26 @@ groups keep working identically on top of the new service boundary, ready for As
     `care_log_entries`, `care_log_entry_people`, `care_case_people`, `care_case_links`,
     `report_care_drafts`, `prayer_request_people`), re-creating composite tenant FKs.
   - Drop `guest_status_changes`.
-- **Internal event receiver:**
-  - `POST /internal/guest-events` (`X-Internal-Token`): sets church context from `churchId`, upserts
-    `guests` projection only if `updated_at` is newer than stored (idempotent). On
-    `guest.deactivated`, also closes any open `small_group_members` row for `guest_id` with
-    `left_at = church_today()`, `left_reason = 'guest_inactive'`.
-- **Routes changed / removed:**
+- **Internal endpoints (`X-Internal-Token`):**
+  - `POST /internal/guest-events`: sets church context from `churchId`, upserts `guests` projection
+    only if `updated_at` is newer than stored (idempotent). On `guest.deactivated`, also closes any
+    open `small_group_members` row for `guest_id` with `left_at = church_today()`,
+    `left_reason = 'guest_inactive'`, and deletes the guest's `small_group_roster_positions` row
+    for that group.
+  - `GET /internal/guests/{guest_id}/access?userId=` (requires `X-Church-Id`): returns
+    `{ "allowed": boolean }` — `true` iff `guest_id` is active in an open guest group led or co-led
+    by the member linked to `userId` in that church (used by `guests-api` per rule 18).
+- **Routes kept / added / updated / removed:**
   - **Keep:** `GET /guests/search` (reads local projection + current group / last attended for
-    guest-group pickers), `GET /guests/{guest_id}/groups` (or `GET /guests/{guest_id}/members-context`
-    returning current group, group history, recent attendance, missed streak for `apps/guests`), and
-    `GET /guests/{guest_id}/timeline` (returns `report` / `care` entries for `guest_id`, now UUID).
+    guest-group pickers; enforces `GuestScope.can_search`) and `GET /guests/{guest_id}/timeline`
+    (returns `report` / `care` entries for `guest_id`, now UUID).
+  - **Add:**
+    - `POST /guests/members-context` (`guests:view` + `guests:all`, `{ guestIds: UUID[] }`) →
+      batch map `{ [guestId]: { currentGroup, lastGroup, lastAttendedDate, missedStreak } }` for
+      `apps/guests`'s `/guests` list.
+    - `GET /guests/{guest_id}/members-context?invitedByMemberId=` (`guests:view`, scope-checked) →
+      `{ currentGroup, groupHistory, recentAttendance, missedStreak, invitedByMember: { id, name } | null }`
+      for `apps/guests`'s `/guests/[id]`.
   - **Update:** `POST /small-groups/{id}/guests` calls `guests-api` `POST /internal/guests` (for
     `newGuest`) or `POST /internal/guests/{id}/reactivate` (for `reactivate: true`), upserts the
     local projection, then opens the group period.
@@ -356,9 +410,10 @@ groups keep working identically on top of the new service boundary, ready for As
   `ChurchContextCard`, new `ProductSwitcher`, `NotificationBell`, `ThemeSwitch`, `lib/auth/*`
   (permissions + session client + JWT helper), `lib/i18n/*` shared keys, and design tokens.
   - `lib/auth/roles.ts` adds `assimilationLeader`.
-- **`apps/members`:** moved from `web/` root; removes `app/(app)/guests/*`; `proxy.ts` adds runtime
-  forwarding of `/guests` and `/guests/*` to `process.env.GUESTS_APP_URL` when set; keeps
-  `app/manifest.ts` and `public/sw.js`.
+- **`apps/members`:** moved from `web/` root; removes `app/(app)/guests/*`; `proxy.ts` adds
+  `"/guests"` and `"/guests/:path*"` to `config.matcher` and forwards them to
+  `process.env.GUESTS_APP_URL` when set (before session redirects); keeps `app/manifest.ts` and
+  `public/sw.js`.
 - **`apps/guests`:** new Next.js 16 app with `basePath: '/guests'`, `output: 'standalone'`,
   `GUESTS_API_URL` + `APPLICATIONS_MEMBERSHIP_API_URL` + `AUTH_SERVER_URL` env vars. Hosts
   `/guests` (root of zone), `/guests/new`, `/guests/[id]`, `/guests/[id]/edit`,
@@ -367,17 +422,20 @@ groups keep working identically on top of the new service boundary, ready for As
 ### `infra` & Production cutover
 
 - **`compose.yaml`:** add `guests` DB + `guests_owner`/`guests_app` in `postgres/initdb`, add
-  `guests-migrate`, `guests-api` (`:8001` internal), `web-guests` (`:3002` internal), and set
-  `GUESTS_APP_URL=http://web-guests:3002` on `staff-app` and `GUESTS_API_URL=http://guests-api:8001`
-  on `membership-management` and `web-guests`.
+  `guests-migrate`, `guests-api` (`:8001` internal, healthcheck `/health/live`), `web-guests`
+  (`:3002` internal), and set `GUESTS_APP_URL=http://web-guests:3002` on `staff-app` and
+  `GUESTS_API_URL=http://guests-api:8001` on `auth-server`, `membership-management`, and
+  `web-guests`.
 - **Production cutover (one maintenance window, RDS snapshot first):**
   1. Snapshot RDS `ekklesiaio-prod`. Scale `membership-management` and `staff-app` to 0.
   2. Create `guests` DB + `guests_owner`/`guests_app` roles on RDS; deploy `auth-server` first.
   3. Run `guests-api` migrations.
-  4. Run the one-time cutover script: reads existing `guests` and `guest_status_changes` from
-     `members` DB, generates deterministic UUIDs per `(church_id, old_int_id)`, inserts them into
-     `guests` DB, and writes the mapping table `guest_id_migration_map (old_id INT, new_id UUID)`
-     in `members` DB.
+  4. Run the one-time cutover script: copies existing `churches (id, timezone)` from `members` DB
+     into `guests` DB, reads existing `guests` and `guest_status_changes` from `members` DB,
+     generates deterministic UUIDs per `(church_id, old_int_id)`, maps `created_by_member_id` (int)
+     to `created_by_user_id` (text) via `members.user_id` (or `NULL` if unlinked), inserts them
+     into `guests` DB, and writes the mapping table `guest_id_migration_map (old_id INT, new_id
+     UUID)` in `members` DB.
   5. Run `members-api` Alembic migration (migrates `guests` + all 11 FK columns using the mapping
      table, then drops the mapping table and `guest_status_changes`).
   6. Deploy `guests-api`, `membership-management`, `web-guests`, and `staff-app`; add ALB listener
