@@ -14,7 +14,8 @@ Two pieces of work:
   come from small group reports add a new kind of entry instead of a new endpoint.
 
 **Status:** implemented and merged in all three repos (Oct 31, 2026): auth-server PR #31,
-membership-management PRs #57, #58 and #60, staff-app PR #91. Rules agreed Oct 29, 2026.
+membership-management PRs #57, #58 and #60, staff-app PR #91. Rules agreed Oct 29, 2026. *(Updated by
+`guests-foundation.md`: moves `guest_status_changes` and deactivate/reactivate to `guests-api`.)*
 
 - **Builds on:** `inactive-members.md` (*inactive rule N*), `guest-small-groups.md` (*guest rule
   N*), `report-tags.md` (*tags rule N*: the timeline, rules 19–24), `roles-and-permissions.md`

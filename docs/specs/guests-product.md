@@ -1,9 +1,10 @@
 # Guests product (planning notes)
 
-**Status:** planning (Dec 11, 2026). Not a spec yet: the product idea, the open architecture
-decision and the questions to settle before `/new-spec`. Builds on `multi-tenancy.md` (rules 19–20:
-a product is a set of permissions a church turns on; one auth-server and one account for every
-product).
+**Status:** product overview (Dec 11, 2026). Split into four specs — start with
+[`guests-foundation.md`](guests-foundation.md) (drafted Dec 11, 2026), followed by
+`guests-assimilation.md`, `guests-events.md` and `membership-applications.md`. Builds on
+`multi-tenancy.md` (rules 19–20: a product is a set of permissions a church turns on; one
+auth-server and one account for every product).
 
 ## The product (Luis's notes, Dec 11, 2026)
 

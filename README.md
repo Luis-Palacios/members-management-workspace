@@ -69,6 +69,7 @@ is the one place its status is kept, so it isn't repeated here.
 | [Prayer requests](docs/specs/prayer-requests.md) | Prayer requests as records: from reports or on their own, status, answers, the Prayer page |
 | [Remove the legacy SQL Server DB](docs/specs/remove-legacy-db.md) | Drop the `assimilation` DB, the Applications page and `membershipApplications` |
 | [Multi-tenancy](docs/specs/multi-tenancy.md) | Ministries and churches, roles per church, Row Level Security, products |
+| [Guests product — Foundation](docs/specs/guests-foundation.md) | `guests-api` (NestJS, UUIDs, RLS), `members-api` guest projection, `web` pnpm multi-zone shell & product switcher |
 
 New specs start with `/new-spec`. Claude Code's `/build-spec` builds one from this workspace, with
 a subagent per repo that writes its own handoff, an Opus `spec-reviewer` checks each one, and UI
