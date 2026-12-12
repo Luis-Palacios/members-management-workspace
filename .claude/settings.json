@@ -1,16 +1,31 @@
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": [
-        { "type": "command", "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').resolve(process.env.CLAUDE_PROJECT_DIR||process.cwd(),'.claude/hooks/branch-name.mjs')).href)\"", "timeout": 10 } ] }
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').resolve(process.env.CLAUDE_PROJECT_DIR||process.cwd(),'.claude/hooks/branch-name.mjs')).href)\"",
+            "timeout": 10
+          }
+        ]
+      }
     ],
     "SessionStart": [
       {
         "matcher": "startup|clear",
         "hooks": [
-          { "type": "command", "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').resolve(process.env.CLAUDE_PROJECT_DIR||process.cwd(),'.claude/hooks/session-status.mjs')).href)\"", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').resolve(process.env.CLAUDE_PROJECT_DIR||process.cwd(),'.claude/hooks/session-status.mjs')).href)\"",
+            "timeout": 10
+          }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "playwright@anthropic-plugin-directory": true
   }
 }
