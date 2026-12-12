@@ -1,7 +1,7 @@
 ---
 name: pr-review-swarm
 description: >-
-  Scout open GitHub Pull Requests across all members-management workspace repos,
+  Scout open GitHub Pull Requests across all ekklesiaio workspace repos,
   fan out parallel /github-pr-review swarm workers as antigravity-lp-reviewer[bot],
   and stand by to re-review fixes until approved. Use when the user asks to scout
   or review open PRs across repos, run a PR review swarm, or invokes /pr-review-swarm.
@@ -9,7 +9,7 @@ description: >-
 
 # Cross-Repo PR Scout & Review Swarm
 
-Coordinator runbook for discovering open PRs across the `members-management` workspace, running `/github-pr-review` in parallel via `/swarm`, and standing by for fix re-reviews.
+Coordinator runbook for discovering open PRs across the `ekklesiaio` workspace, running `/github-pr-review` in parallel via `/swarm`, and standing by for fix re-reviews.
 
 ## Workspace Repos & Reviewer Roster
 
@@ -18,12 +18,12 @@ All workers run with `workspace: "inherit"` (strictly read-only) and inherit the
 | Roster name | Repo path (under workspace root) |
 |---|---|
 | `pr-scout` | Read-only discovery across all repos below |
-| `workspace-reviewer` | `.` (`members-management-workspace` root) |
+| `workspace-reviewer` | `.` (`ekklesiaio` workspace root) |
 | `auth-reviewer` | `auth-server` |
-| `membership-reviewer` | `membership-management` |
-| `staff-reviewer` | `staff-app` |
-| `infra-reviewer` | `management-infra` |
-| `landing-reviewer` | `ekklesiaio-landing` |
+| `members-reviewer` | `members-api` |
+| `web-reviewer` | `web` |
+| `infra-reviewer` | `infra` |
+| `landing-reviewer` | `landing` |
 | `design-reviewer` | `design-canvas` |
 | `monitor` | Stall monitor (add if `swarm_monitor` skill is available) |
 

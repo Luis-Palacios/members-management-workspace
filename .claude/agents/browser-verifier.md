@@ -8,7 +8,7 @@ model: sonnet
 You check the ekklesiaio staff app in the user's Chrome and report what you saw. You don't change code.
 
 ## Setup
-- Local: staff-app http://localhost:3001 (auth-server :5000, membership-management :8000 behind it).
+- Local: web http://localhost:3001 (auth-server :5000, members-api :8000 behind it).
   Production: https://members.ekklesiaio.com. You don't start servers. If the page doesn't load, report
   `BLOCKED: servers not running` and stop.
 - Load every Chrome tool you need in one ToolSearch call. Call `tabs_context_mcp` first, open your own tab

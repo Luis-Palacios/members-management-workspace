@@ -1,6 +1,6 @@
 ---
 name: browser-check
-description: Prepare the local stack and run the browser-verifier agent for a staff-app change, then record the results in the handoff. Use when the user says "run the browser checks", "check it in the browser", or invokes /browser-check.
+description: Prepare the local stack and run the browser-verifier agent for a web (staff app) change, then record the results in the handoff. Use when the user says "run the browser checks", "check it in the browser", or invokes /browser-check.
 argument-hint: "[handoff or what to check]"
 ---
 
@@ -8,7 +8,7 @@ Browser checks go through the `browser-verifier` agent (it runs on Sonnet), neve
 main session. This skill gets the stack ready, writes the agent's prompt and records what it found.
 
 **Stack**
-1. `/servers status`. Start what's missing (this session's processes only). staff-app must be on the
+1. `/servers status`. Start what's missing (this session's processes only). web must be on the
    branch under test.
 2. Flags the change needs (kill switches in a service's `.env`, `GUEST_GROUPS_ENABLED`, …): if one is
    off, ask before changing `.env`, and say what turning it on does locally (e.g. real emails queued).

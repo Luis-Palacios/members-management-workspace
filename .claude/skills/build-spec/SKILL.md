@@ -28,7 +28,7 @@ repo. If the tool isn't there, carry on without it.
 **2. Start a wave**: for each repo, gather pointers by grepping (files to change, patterns to copy,
 handoffs it extends, check commands), then `Agent` with `subagent_type: general-purpose`,
 `model: sonnet`, `run_in_background: true`, and a `description` that starts with the repo's name
-(`"staff-app: report submitted emails"`), which is how the mod knows whose it is. The prompt says:
+(`"web: report submitted emails"`), which is how the mod knows whose it is. The prompt says:
 - Work only in `<repo>`. Read the workspace and repo `CLAUDE.md`, then the spec (its step and rule numbers).
 - The pointers, and what other repos already built, with exact shapes.
 - **Write the repo's handoff first**, from the repo's own convention (the workspace `CLAUDE.md` names

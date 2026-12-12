@@ -16,11 +16,11 @@ Spawn workers with `swarm{action: "add", ...}` and `workspace: "inherit"` (each 
 | Roster name | Owns | Model | Role |
 |---|---|---|---|
 | `gatekeeper` | `auth-server` | `gemini-4-hydrogen-medium` | Repo worker |
-| `steward` | `membership-management` | `gemini-4-hydrogen-medium` | Repo worker |
-| `usher` | `staff-app` | `gemini-4-hydrogen-medium` | Repo worker |
-| `builder` | `management-infra` | `gemini-4-hydrogen-medium` | Repo worker |
+| `steward` | `members-api` | `gemini-4-hydrogen-medium` | Repo worker |
+| `usher` | `web` | `gemini-4-hydrogen-medium` | Repo worker |
+| `builder` | `infra` | `gemini-4-hydrogen-medium` | Repo worker |
 | `watchman` | read-only across repos | `gemini-4-neon-medium` | Reviewer (`spec-reviewer` skill) |
-| `scout` | Chrome / `staff-app` UI | `gemini-4-hydrogen-medium` | Browser checker (`browser-check` skill) |
+| `scout` | Chrome / `web` UI | `gemini-4-hydrogen-medium` | Browser checker (`browser-check` skill) |
 
 **Fallback (when NOT in a `/swarm` session)**
 If `/swarm` is not active, fall back to `define_subagent` and `invoke_subagent`: define a repo worker subagent per repo, a read-only `spec-reviewer` subagent, and a `browser-verifier` subagent (`EnableMCPTools: true` for `chrome-devtools` MCP tools). Follow the same waves, prompts, review, and browser-check workflow.

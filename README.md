@@ -1,29 +1,35 @@
-# members-management (workspace)
+# ekklesiaio (workspace)
 
-Umbrella repo for the EkklesiaIO / members-management workspace. It tracks only the files shared
-across services (`CLAUDE.md`, `docs/`); every service below is its own git repo, cloned inside this
-folder and ignored by this repo's `.gitignore`.
+Umbrella repo for the EkklesiaIO workspace. It tracks only the files shared across services
+(`CLAUDE.md`, `docs/`, agent config); every service below is its own git repo in the
+[`ekklesiaio`](https://github.com/ekklesiaio) organization, cloned inside this folder and ignored
+by this repo's `.gitignore`.
 
 | Folder | What it is | Repo |
 | --- | --- | --- |
-| `staff-app/` | Next.js 16 + HeroUI v3 staff app (the only front-end) | `git@github.com:Luis-Palacios/staff-app.git` |
-| `membership-management/` | FastAPI microservice: members, small groups, applications | `git@github.com:Luis-Palacios/membership-management.git` |
-| `auth-server/` | Node better-auth service: users, sessions, roles, invites | `git@github.com:Luis-Palacios/auth-server.git` |
-| `management-infra/` | Deployment roadmap and infra | `git@github.com:Luis-Palacios/management-infra.git` |
-| `ekklesiaio-landing/` | Public landing page and waitlist | `git@github.com:Luis-Palacios/ekklesiaio-landing.git` |
-| `design-canvas/` | Git mirror of the Staff App design canvas (`/canvas-pull`, `/canvas-push`) | `git@github.com:Luis-Palacios/design-canvas.git` |
+| `web/` | Next.js 16 + HeroUI v3 staff app (the only front-end) | `git@github.com:ekklesiaio/web.git` |
+| `members-api/` | FastAPI microservice: members, small groups, reports, care, prayer | `git@github.com:ekklesiaio/members-api.git` |
+| `auth-server/` | Node better-auth service: users, sessions, roles, invites | `git@github.com:ekklesiaio/auth-server.git` |
+| `infra/` | Deployment roadmap and infra | `git@github.com:ekklesiaio/infra.git` |
+| `landing/` | Public landing page and waitlist | `git@github.com:ekklesiaio/landing.git` |
+| `design-canvas/` | Git mirror of the Staff App design canvas (`/canvas-pull`, `/canvas-push`) | `git@github.com:ekklesiaio/design-canvas.git` |
+
+Until Dec 11, 2026 these were `staff-app`, `membership-management`, `management-infra`,
+`ekklesiaio-landing` and `members-management-workspace` under `Luis-Palacios`; older docs use those
+names and the old URLs redirect. The running services keep their old names for now (see
+`CLAUDE.md`).
 
 ## Setting up a new computer
 
 ```bash
-git clone <this-repo-url> members-management
-cd members-management
-git clone git@github.com:Luis-Palacios/staff-app.git
-git clone git@github.com:Luis-Palacios/membership-management.git
-git clone git@github.com:Luis-Palacios/auth-server.git
-git clone git@github.com:Luis-Palacios/management-infra.git
-git clone git@github.com:Luis-Palacios/ekklesiaio-landing.git
-git clone git@github.com:Luis-Palacios/design-canvas.git
+git clone git@github.com:ekklesiaio/ekklesiaio.git ekklesiaio
+cd ekklesiaio
+git clone git@github.com:ekklesiaio/web.git
+git clone git@github.com:ekklesiaio/members-api.git
+git clone git@github.com:ekklesiaio/auth-server.git
+git clone git@github.com:ekklesiaio/infra.git
+git clone git@github.com:ekklesiaio/landing.git
+git clone git@github.com:ekklesiaio/design-canvas.git
 ```
 
 Then follow each repo's own README / `CLAUDE.md` for installing and running it.

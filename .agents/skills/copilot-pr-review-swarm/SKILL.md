@@ -1,7 +1,7 @@
 ---
 name: copilot-pr-review-swarm
 description: >-
-  Scout and review GitHub pull requests across the members-management workspace
+  Scout and review GitHub pull requests across the ekklesiaio workspace
   using available Copilot capabilities. Use for a Copilot cross-repo PR review
   swarm or when explicitly invoked as /copilot-pr-review-swarm.
 ---
@@ -20,8 +20,8 @@ or approving a PR.
 1. If the user names PRs, limit discovery to those PRs. Otherwise confirm the
    repo roster with the user and keep it current. Starting candidates from the
    workspace `README.md` are the workspace, `auth-server`,
-   `membership-management`, `staff-app`, `management-infra`, and
-   `ekklesiaio-landing`. Include `design-canvas` only when relevant and agreed.
+   `members-api`, `web`, `infra`, and `landing` (all in the `ekklesiaio`
+   GitHub organization). Include `design-canvas` only when relevant and agreed.
    Resolve each repo's actual GitHub identity; do not assume a local checkout or
    access. Report inaccessible or missing repos instead of silently omitting them.
 2. List open PRs for each selected repo with a read-only GitHub tool or `gh`,

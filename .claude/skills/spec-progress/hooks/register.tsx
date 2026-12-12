@@ -25,9 +25,9 @@ type Role = { name: string; letter: string; color: string; job: string }
 const ROLES: Record<RoleKey, Role> = {
   elder: { name: 'Elder', letter: 'E', color: '#5B82B8', job: 'plans, reviews, merges' },
   gatekeeper: { name: 'Gatekeeper', letter: 'G', color: '#F2B544', job: 'auth-server' },
-  steward: { name: 'Steward', letter: 'S', color: '#1F8A55', job: 'membership-management' },
-  usher: { name: 'Usher', letter: 'U', color: '#3B82F6', job: 'staff-app' },
-  builder: { name: 'Builder', letter: 'B', color: '#8A94A6', job: 'management-infra' },
+  steward: { name: 'Steward', letter: 'S', color: '#1F8A55', job: 'members-api' },
+  usher: { name: 'Usher', letter: 'U', color: '#3B82F6', job: 'web' },
+  builder: { name: 'Builder', letter: 'B', color: '#8A94A6', job: 'infra' },
   watchman: { name: 'Watchman', letter: 'W', color: '#8B5CF6', job: 'code review' },
   scout: { name: 'Scout', letter: 'L', color: '#D97706', job: 'browser checks' },
 }
@@ -67,19 +67,20 @@ function avatarSvg(role: RoleKey, isRunning: boolean): string {
 
 const REPO_ROLE: Record<string, RoleKey> = {
   'auth-server': 'gatekeeper',
-  'membership-management': 'steward',
-  'staff-app': 'usher',
-  'management-infra': 'builder',
+  'members-api': 'steward',
+  web: 'usher',
+  infra: 'builder',
 }
 const REPOS = Object.keys(REPO_ROLE)
 const STATUSES: readonly RepoStatus[] = ['waiting', 'running', 'review', 'pr', 'merged', 'blocked']
 const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 
-// The repo a text names first ("membership-management" before "management-infra" when both appear).
+// The repo a text names first, as a whole word ("web" in "web: report emails", not in "webhook" or
+// "web-push"), so a description that starts with its repo wins over a repo named later in it.
 function findRepo(text: string): string | undefined {
   let best: { repo: string; at: number } | undefined
   for (const repo of REPOS) {
-    const at = text.indexOf(repo)
+    const at = text.search(new RegExp(`(?<![\\w-])${repo}(?![\\w-])`))
     if (at >= 0 && (best === undefined || at < best.at)) best = { repo, at }
   }
 
@@ -169,7 +170,7 @@ const parent = (dir: string) => dir.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]+
 async function findWorkspace($: EngineInterface): Promise<string | null> {
   const root = await $.session.root()
   for (const dir of [root, parent(root)]) {
-    const r = await $.process.run(['git', '-C', join(dir, 'staff-app'), 'rev-parse', '--git-dir'], { timeoutMs: 5000 })
+    const r = await $.process.run(['git', '-C', join(dir, 'web'), 'rev-parse', '--git-dir'], { timeoutMs: 5000 })
     if (r.exitCode === 0) return dir
   }
 

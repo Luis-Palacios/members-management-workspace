@@ -5,42 +5,51 @@ a map. Each service's own `CLAUDE.md` has its commands and conventions and wins 
 
 ## Layout
 
-`members-management/` is a git repo that tracks only this file, `README.md` and `docs/`. The
-services below it are separate repos (see `README.md`):
+This folder is the `ekklesiaio/ekklesiaio` repo, which tracks only this file, `README.md`,
+`docs/` and the agent config. The services below it are separate repos in the `ekklesiaio` GitHub
+organization (see `README.md`):
 
-- `staff-app/`: Next.js 16 staff app, the only front-end. Browser talks only to staff-app.
+- `web/`: Next.js 16 staff app, the only front-end. Browser talks only to web.
   Server actions call the two APIs below server-to-server.
-- `membership-management/`: FastAPI. Members, small groups, reports, care, prayer. Own Postgres DB
+- `members-api/`: FastAPI. Members, small groups, reports, care, prayer. Own Postgres DB
   (`members`); the legacy SQL Server DB was dropped (`docs/specs/remove-legacy-db.md`).
 - `auth-server/`: Node + better-auth (Hono, Drizzle, Postgres). Users, sessions, roles, invites.
-  Own DB, separate from membership-management's.
+  Own DB, separate from members-api's.
+- `infra/`: local Docker Compose stack mirroring AWS, and `DEPLOYMENT-ROADMAP.md`.
+- `landing/`: public landing page and waitlist (ekklesiaio.com).
 - `design-canvas/`: git mirror of the design canvas below (boards as `.dc.html`, `canvas.json`).
   Not a service; any agent may edit it per its `AGENTS.md`, only Claude Code pulls and pushes.
-- Planned: Flask and NestJS services; they will be added here as sibling repos.
+- Planned: `guests-api` (NestJS) and a guests front-end (`docs/specs/guests-product.md`).
+
+**Old names.** Until Dec 11, 2026 the repos were `staff-app`, `membership-management`,
+`management-infra`, `ekklesiaio-landing` and `members-management-workspace` (under
+`Luis-Palacios`); older handoffs, specs and progress logs still use them, and the old GitHub URLs
+redirect. The **running services keep the old names** until Terraform (`infra` Phase 11): compose
+services and hostnames (`staff-app`, `membership-management:8000`), env vars, ECR repositories, ECS
+services and task definitions. The Python package stays `membership_management`.
 
 ## How the services talk
 
-- staff-app → auth-server: session cookie (admin/invite endpoints) or a short-lived JWT minted from
+- web → auth-server: session cookie (admin/invite endpoints) or a short-lived JWT minted from
   the session (`/api/auth/token`).
-- staff-app → membership-management: `Authorization: Bearer <JWT>`. The JWT carries `sub` (user
-  id), `role` (display only) and `perms`; membership-management verifies it against auth-server's
-  JWKS.
+- web → members-api: `Authorization: Bearer <JWT>`. The JWT carries `sub` (user id), `church`,
+  `roles` and `perms`; members-api verifies it against auth-server's JWKS.
 - Databases are separate, so anything that points across services (e.g. `members.user_id`) is a
   string reference with **no foreign key**. The application keeps it consistent.
 - What a role can do is defined only in `auth-server/src/permissions/statements.ts`. auth-server
-  ships the computed permissions in the session (`permissions`) and the JWT (`perms`); staff-app
-  and membership-management check permissions, never role names
+  ships the computed permissions in the session (`permissions`) and the JWT (`perms`); web
+  and members-api check permissions, never role names
   (`docs/specs/roles-and-permissions.md`, which also lists what else to touch when adding a
   resource, action or role).
-- The link from a user to their member lives only in membership-management (`members.user_id`).
-  The JWT doesn't carry a member id; membership-management resolves it from `sub`.
+- The link from a user to their member lives only in members-api (`members.user_id`).
+  The JWT doesn't carry a member id; members-api resolves it from `sub`.
 
 ## Specs and handoffs
 
 - Cross-repo specs: `docs/specs/<feature>.md` (here). They hold the rules, the contracts between
   services and the implementation order.
-- Per-repo handoffs follow each repo's existing convention: `staff-app/docs/design/<FEATURE>.md`
-  (from `HANDOFF-TEMPLATE.md`), `membership-management/docs/<FEATURE>-API-HANDOFF.md`,
+- Per-repo handoffs follow each repo's existing convention: `web/docs/design/<FEATURE>.md`
+  (from `HANDOFF-TEMPLATE.md`), `members-api/docs/<FEATURE>-API-HANDOFF.md`,
   `auth-server/docs/<FEATURE>-HANDOFF.md`. Stage by stage, one reviewable commit per stage, on a
   feature branch, progress log at the top.
 - Design source of truth for the staff app: Claude Design canvas "ekklesiaio Staff App"

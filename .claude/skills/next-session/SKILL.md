@@ -1,6 +1,6 @@
 ---
 name: next-session
-description: Write the prompt that starts the next stage in a new Claude session in another repo. Use when the user asks "give me a prompt to start the next session" or "a prompt for staff-app".
+description: Write the prompt that starts the next stage in a new Claude session in another repo. Use when the user asks "give me a prompt to start the next session" or "a prompt for web".
 argument-hint: "<repo> [spec]"
 ---
 

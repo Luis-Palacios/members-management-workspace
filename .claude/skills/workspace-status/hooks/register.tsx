@@ -1,4 +1,4 @@
-// A row above the prompt for the members-management workspace: each repo's branch and uncommitted file
+// A row above the prompt for the ekklesiaio workspace: each repo's branch and uncommitted file
 // count, and whether the local dev stack is up. Refreshes when the session starts, after each Bash
 // command, and every 30 s. Ports and URLs match the /servers skill.
 import { atom, read, update } from 'claude-code'
@@ -9,7 +9,7 @@ import type { RepoStatus, ServiceStatus, Snapshot } from '../types'
 const snapshot = atom({ plugin: 'workspace-status', key: 'snapshot' } as const, null)
 const isHidden = atom({ plugin: 'workspace-status', key: 'isHidden' } as const, false)
 
-const REPOS = ['.', 'staff-app', 'auth-server', 'membership-management', 'management-infra', 'design-canvas']
+const REPOS = ['.', 'web', 'auth-server', 'members-api', 'infra', 'design-canvas']
 const HTTP_SERVICES = [
   { name: 'app', url: 'http://localhost:3001/' },
   { name: 'auth', url: 'http://localhost:5000/health/live' },
@@ -23,7 +23,7 @@ const parent = (dir: string) => dir.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]+
 async function findWorkspace($: EngineInterface): Promise<string | null> {
   const root = await $.session.root()
   for (const dir of [root, parent(root)]) {
-    const r = await $.process.run(['git', '-C', join(dir, 'staff-app'), 'rev-parse', '--git-dir'], { timeoutMs: 5000 })
+    const r = await $.process.run(['git', '-C', join(dir, 'web'), 'rev-parse', '--git-dir'], { timeoutMs: 5000 })
     if (r.exitCode === 0) return dir
   }
 

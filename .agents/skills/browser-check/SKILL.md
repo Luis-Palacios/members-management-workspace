@@ -7,12 +7,12 @@ argument-hint: "[handoff or what to check]"
 Browser checks run through the `scout` worker in `/swarm` (`gemini-4-hydrogen-medium` / Hydrogen) or a `browser-verifier` subagent (`define_subagent` with `EnableMCPTools: true`), **never** by calling Chrome tools in the main session. This skill prepares the stack, defines the check brief, and records what was found.
 
 ## 1. Stack Preparation (Main Session / Coordinator)
-1. Run `/servers` (`status`). Start what's missing (this session's processes only). `staff-app` must be on the branch under test.
+1. Run `/servers` (`status`). Start what's missing (this session's processes only). `web` must be on the branch under test.
 2. Flags the change needs (kill switches in a service's `.env`, `GUEST_GROUPS_ENABLED`, ...): if one is off, ask before changing `.env`, and say what turning it on does locally (e.g., real emails queued). A `fastapi dev` server only reloads on `.py` changes: `touch` its `main.py` to pick up `.env`, rather than killing a process the user started.
 
 ## 2. Brief for `scout` / `browser-verifier`
 Provide:
-- **URLs**: Local `http://localhost:3001` (`auth-server :5000`, `membership-management :8000` behind it). Production: `https://members.ekklesiaio.com`.
+- **URLs**: Local `http://localhost:3001` (`auth-server :5000`, `members-api :8000` behind it). Production: `https://members.ekklesiaio.com`.
 - **Write safety**: whether **writes are allowed** or not, and what must never be done (submit reports, invite, ban). **Production: never** — open and cancel dialogs only. Locally the DB is test data: no cleanup needed unless asked. Restore every setting changed, and the language and theme, at the end.
 - **Invites**: only go to the address the brief gives (`luisz54+N@hotmail.com` or `lrpalaciosdev+N@gmail.com`); never invent another.
 - **Checks**: numbered, each with steps and the **exact expected text** in `en` and `es` (from the spec or the handoff's copy table).
